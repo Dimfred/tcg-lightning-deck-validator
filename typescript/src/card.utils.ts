@@ -1,6 +1,16 @@
 import type { DeckCard } from './deck.types';
 
+const PERMANENT_TYPES = ['Artifact', 'Battle', 'Creature', 'Enchantment', 'Land', 'Planeswalker'];
+
 class CardUtils {
+  isLand(card: DeckCard): boolean {
+    return this.types(card).includes('Land');
+  }
+
+  isPermanent(card: DeckCard): boolean {
+    return this.types(card).some((type) => PERMANENT_TYPES.includes(type));
+  }
+
   frontFace(card: DeckCard): string {
     return card.typeLine.split(' // ')[0];
   }

@@ -34,11 +34,13 @@ Format ids are the [Scryfall legality keys](https://scryfall.com/docs/api/cards)
 | `commander`      | warning  | no commander                                                           |
 | `commander`      | error    | not a legendary creature, Vehicle or Spacecraft with power / toughness (front face) or "can be your commander", more than two, two that don't pair |
 | `color-identity` | error    | a card outside the combined color identity of the commanders, skipped without a commander |
-| `companion`      | error    | more than one companion, a card without Companion in the companion section, a companion banned as companion (Lutri in Commander) |
+| `companion`      | error    | more than one companion, a card without Companion in the companion section, a companion banned as companion (Lutri in Commander), a starting deck (commander + mainboard) that breaks the companion condition |
 
 Rulebreaker commanders (Seluma, Maular, The Everforger, Grizzlegom, Valko Indorian, The Unluckiest Planeswalker, Tolabow, Whtz) apply their deck construction exceptions. They are listed by name, a new Rulebreaker needs an entry. Tolabow's extra spell color is taken to be the one most of those spells need.
 
 Commanders that "choose a color before the game begins" (The Prismatic Piper, Faceless One, Clara Oswald) add one color to the identity, taken to be the one most off-color cards need.
+
+Companion conditions are checked for Gyruda, Jegantha, Kaheera, Keruga, Lurrus, Lutri, Obosh, Umori and Yorion, listed by name. Not checked: Zirda (an activated ability can't be read reliably from the oracle text), Lutri, Pauper Otter and Treizeci (not legal in any format). For Umori the card type most cards share is taken as the choice.
 
 Commander pairs (read from the oracle text): Partner, Partner—&lt;group&gt; with the same group (e.g. Friends forever), Partner with (both name each other), Choose a Background + a Background, Doctor's companion + a Time Lord Doctor.
 
@@ -64,6 +66,7 @@ const deck: Deck = {
       amount: 4,
       typeLine: 'Instant',
       manaValue: 1,
+      manaCost: '{R}',
       oracleText: 'Lightning Bolt deals 3 damage to any target.',
       power: null,
       toughness: null,
@@ -85,7 +88,8 @@ if (TCGLightningDeckValidator.supports('pauper')) {
 - `supports(format)` narrows any string to a supported `DeckFormat`.
 - `power` / `toughness` are the Scryfall strings of the front face, `null` when the card has no power / toughness box.
 - `colorIdentity` uses the Scryfall letters (`W`, `U`, `B`, `R`, `G`), for a double faced card pass the `oracle_text` of its `card_faces` joined by a newline (Scryfall leaves the top level one empty).
-- `companion` counts toward the sideboard size, except in Commander where it stays outside the game. Copies, legality and color identity check it in every format. Its deckbuilding condition is not checked.
+- `companion` counts toward the sideboard size, except in Commander where it stays outside the game. Copies, legality and color identity check it in every format.
+- `manaCost` is the Scryfall `mana_cost`, `null` without one. Split cards (`layout: split`) pass it as is (`{1}{R} // {1}{U}`, both halves count), every other multi-face card only its front face's.
 - Leave maybeboard and tokens out.
 
 ## Development
@@ -97,6 +101,7 @@ make init    # pre-commit hook (format, lint, test on commit) + dependencies of 
 make format
 make lint    # lint + type-check
 make test
+make test-cov  # coverage, text summary + lcov in coverage/
 make help    # all targets
 ```
 

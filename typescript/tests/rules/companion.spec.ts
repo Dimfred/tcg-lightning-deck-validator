@@ -51,6 +51,60 @@ describe('rules/companion', () => {
     ]);
   });
 
+  describe('deckbuilding condition', () => {
+    const lurrus = companion('Lurrus of the Dream-Den');
+    const rhino = card('rhino', { manaValue: 3 });
+
+    it('errors with the companion and the cards that break it', () => {
+      const mainboard = [card('bear', { manaValue: 2 }), rhino];
+      expect(ruleCompanion.validate(deck(mainboard, [], [], [lurrus]), pauper)).toEqual([
+        expect.objectContaining({
+          ruleId: 'companion',
+          severity: 'error',
+          message: '1 card breaks the companion condition of Lurrus of the Dream-Den',
+          deckCardIds: ['Lurrus of the Dream-Den', 'rhino'],
+        }),
+      ]);
+    });
+
+    it('checks the commander as part of the starting deck (CR 702.139b)', () => {
+      const issues = ruleCompanion.validate(deck([], [], [rhino], [lurrus]), pauper);
+      expect(issues.flatMap((issue) => issue.deckCardIds)).toEqual([
+        'Lurrus of the Dream-Den',
+        'rhino',
+      ]);
+    });
+
+    it('ignores the sideboard', () => {
+      expect(ruleCompanion.validate(deck([], [rhino], [], [lurrus]), pauper)).toEqual([]);
+    });
+
+    it('skips companions without a checked condition', () => {
+      const zirda = companion('Zirda, the Dawnwaker');
+      expect(ruleCompanion.validate(deck([rhino], [], [], [zirda]), pauper)).toEqual([]);
+    });
+
+    it('errors when Yorion has less than 20 cards above the minimum', () => {
+      const yorion = companion('Yorion, Sky Nomad');
+      const mainboard = [card('bear', { amount: 78 })];
+      expect(
+        ruleCompanion.validate(deck(mainboard, [], [card('leader')], [yorion]), pauper),
+      ).toEqual([
+        expect.objectContaining({
+          ruleId: 'companion',
+          message: 'Yorion, Sky Nomad needs at least 80 cards, the deck has 79',
+          deckCardIds: ['Yorion, Sky Nomad'],
+        }),
+      ]);
+    });
+
+    it('passes Yorion with 20 cards above the minimum', () => {
+      const yorion = companion('Yorion, Sky Nomad');
+      const mainboard = [card('bear', { amount: 80 })];
+      expect(ruleCompanion.validate(deck(mainboard, [], [], [yorion]), pauper)).toEqual([]);
+    });
+  });
+
   it('errors on more than one companion', () => {
     expect(validate([companion('lurrus'), companion('jegantha', { amount: 2 })])).toEqual([
       expect.objectContaining({
