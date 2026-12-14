@@ -90,7 +90,8 @@ if (TCGLightningDeckValidator.supports('pauper')) {
 - `colorIdentity` uses the Scryfall letters (`W`, `U`, `B`, `R`, `G`), for a double faced card pass the `oracle_text` of its `card_faces` joined by a newline (Scryfall leaves the top level one empty).
 - `companion` counts toward the sideboard size, except in Commander where it stays outside the game. Copies, legality and color identity check it in every format.
 - `manaCost` is the Scryfall `mana_cost`, `null` without one.
-- Multi-face cards: split cards (`layout: split`) pass `typeLine` and `manaCost` as Scryfall gives them (`Instant // Sorcery`, `{1}{R} // {1}{U}`), both halves count (CR 709.4). Every other layout (adventure, transform, modal DFC, flip) passes only its front face's (`card_faces[0]`).
+- Multi-face cards: split cards (`layout: split`) pass `typeLine` and `manaCost` as Scryfall gives them (`Instant // Sorcery`, `{1}{R} // {1}{U}`), both halves count (CR 709.4). Every other layout (adventure, transform, modal DFC, flip, reversible) passes only its front face's (`card_faces[0]`).
+- Reversible cards (`layout: reversible_card`, `Okaun, Eye of Chaos // Okaun, Eye of Chaos`) have an empty top level on Scryfall: pass `name`, `manaValue` (`cmc`), `power` / `toughness` from `card_faces[0]` too, otherwise "Partner with Okaun, Eye of Chaos" doesn't find its pair.
 - Leave maybeboard and tokens out.
 
 ## Development
