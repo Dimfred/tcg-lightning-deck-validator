@@ -195,6 +195,17 @@ describe('rules/color-identity', () => {
         expect(flagged(groups)).toEqual(['llanowar', 'mystic']);
       });
 
+      it.each([
+        [
+          'Oona, Queen of the Fae',
+          'Flying\n{X}{U/B}: Choose a color. Target opponent exiles the top X cards of their library.',
+        ],
+        ['Test Painter', 'As Test Painter enters, choose a color.'],
+      ])('gives %s, which chooses a color only in play, no extra color', (name, oracleText) => {
+        const commander = card(name, { oracleText, colorIdentity: ['U', 'B'] });
+        expect(flagged([group('bolt', { colorIdentity: ['R'] })], [commander])).toEqual(['bolt']);
+      });
+
       it('adds the chosen color to the identity of the partner', () => {
         const partner = card('partner', { colorIdentity: ['U'] });
         const groups = [group('kicker', { colorIdentity: ['U', 'G'] })];
