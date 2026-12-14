@@ -40,7 +40,7 @@ Rulebreaker commanders (Seluma, Maular, The Everforger, Grizzlegom, Valko Indori
 
 Commanders that "choose a color before the game begins" (The Prismatic Piper, Faceless One, Clara Oswald) add one color to the identity, taken to be the one most off-color cards need.
 
-Companion conditions are checked for Gyruda, Jegantha, Kaheera, Keruga, Lurrus, Lutri, Obosh, Umori and Yorion, listed by name. Not checked: Zirda (an activated ability can't be read reliably from the oracle text), Lutri, Pauper Otter and Treizeci (not legal in any format). For Umori the card type most cards share is taken as the choice.
+Companion conditions are checked for Gyruda, Jegantha, Kaheera, Keruga, Lurrus, Lutri, Obosh, Umori and Yorion, listed by name. Not checked: Zirda (an activated ability can't be read reliably from the oracle text). For Umori the card type most cards share is taken as the choice.
 
 Commander pairs (read from the oracle text): Partner, Partner—&lt;group&gt; with the same group (e.g. Friends forever), Partner with (both name each other), Choose a Background + a Background, Doctor's companion + a Time Lord Doctor.
 
