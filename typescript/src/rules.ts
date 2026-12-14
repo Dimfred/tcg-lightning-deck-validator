@@ -87,7 +87,8 @@ export class Rules {
       }
 
       group.amount += card.amount;
-      group.deckCardIds.push(card.id);
+      // a sideboard row split into companion + sideboard copies keeps its id twice
+      if (!group.deckCardIds.includes(card.id)) group.deckCardIds.push(card.id);
     }
     return [...groups.values()];
   }

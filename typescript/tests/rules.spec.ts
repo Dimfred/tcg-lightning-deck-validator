@@ -376,6 +376,7 @@ describe('Rules.validate, a companion in the sideboard', () => {
       '1 sideboard card, the format has no sideboard',
       '2 / 1 copies of Gyruda, Doom of Depths',
     ]);
+    expect(issues[1].deckCardIds).toEqual(['Gyruda, Doom of Depths']);
   });
 
   it('keeps it a sideboard card when the companion section is given', () => {
