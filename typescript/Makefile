@@ -21,6 +21,9 @@ lint: ## apply safe biome fixes, then type-check src + tests
 test: ## run the tests, extra args with ARGS=...
 	bun test $(ARGS)
 
+test-cov: ## run the tests with coverage, text summary + lcov in coverage/
+	bun test --coverage --coverage-reporter=text --coverage-reporter=lcov --coverage-dir=coverage $(ARGS)
+
 ######################################################################
 # HELP
 help: ## print this help

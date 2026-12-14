@@ -17,6 +17,9 @@ lint: ## lint + type-check all languages
 test: ## test all languages
 	$(MAKE) -C typescript test
 
+test-cov: ## test all languages with coverage
+	$(MAKE) -C typescript test-cov
+
 ######################################################################
 # HELP
 help: ## print this help
