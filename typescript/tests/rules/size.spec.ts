@@ -8,7 +8,12 @@ const limits: FormatLimits = { mainboard: { min: 60 }, sideboard: { max: 15 }, c
 describe('rules/size mainboard', () => {
   it('warns below the minimum', () => {
     expect(ruleSize.validate(deck([card('bolt', { amount: 59 })]), limits)).toEqual([
-      expect.objectContaining({ ruleId: 'mainboard-size', severity: 'warning' }),
+      expect.objectContaining({
+        ruleId: 'mainboard-size',
+        severity: 'warning',
+        message: '59 / 60 cards, needs at least 60',
+        deckCardIds: [],
+      }),
     ]);
   });
 
@@ -21,6 +26,11 @@ describe('rules/size mainboard', () => {
     expect(ruleSize.validate(deck([card('bolt', { amount: 61 })]), capped)).toEqual([
       expect.objectContaining({ ruleId: 'mainboard-size', severity: 'error' }),
     ]);
+  });
+
+  it('passes at the maximum', () => {
+    const capped = { ...limits, mainboard: { min: 60, max: 60 } };
+    expect(ruleSize.validate(deck([card('bolt', { amount: 60 })]), capped)).toEqual([]);
   });
 
   it('ignores the sideboard', () => {

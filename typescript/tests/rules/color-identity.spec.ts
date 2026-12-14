@@ -132,7 +132,7 @@ describe('rules/color-identity', () => {
       });
 
       it('flags spells of a second extra color, keeping the most common one', () => {
-        const groups = [spell('bolt', ['R']), spell('doom', ['B']), spell('blaze', ['R'])];
+        const groups = [spell('doom', ['B']), spell('bolt', ['R']), spell('blaze', ['R'])];
         expect(flagged(groups)).toEqual(['doom']);
       });
 
@@ -188,6 +188,13 @@ describe('rules/color-identity', () => {
         const groups = [group('kicker', { colorIdentity: ['U', 'G'] })];
         expect(flagged(groups, [piper, partner])).toEqual([]);
       });
+    });
+
+    it('flags off-color cards under a rulebreaker without a color identity exception', () => {
+      const whtz = [card('Whtz, the Bibliophile', { colorIdentity: ['U'] })];
+      expect(ruleColorIdentity.validate([black('Creature — Zombie')], whtz, limits)).toEqual([
+        expect.objectContaining({ ruleId: 'color-identity' }),
+      ]);
     });
 
     it('applies the rulebreaker of the partner too', () => {

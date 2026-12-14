@@ -32,17 +32,23 @@ describe('rules/copies', () => {
   });
 
   it.each([
-    ['up to seven cards', 7],
-    ['up to nine cards', 9],
-    ['up to two cards', 2],
     ['only one card', 1],
-  ])('allows "%s" exactly %i copies', (phrase, allowance) => {
+    ['up to two cards', 2],
+    ['up to three cards', 3],
+    ['up to four cards', 4],
+    ['up to five cards', 5],
+    ['up to six cards', 6],
+    ['up to seven cards', 7],
+    ['up to eight cards', 8],
+    ['up to nine cards', 9],
+  ])('allows "%s" exactly %i copies, whatever the format limit', (phrase, allowance) => {
+    const noCopies: FormatLimits = { ...limits, copies: 0 };
     const oracleText = `A deck can have ${phrase} named Test Card.`;
     const atLimit = [group('test', { oracleText, amount: allowance })];
     const overLimit = [group('test', { oracleText, amount: allowance + 1 })];
 
-    expect(ruleCopies.validate(atLimit, limits)).toEqual([]);
-    expect(ruleCopies.validate(overLimit, limits)).toHaveLength(1);
+    expect(ruleCopies.validate(atLimit, noCopies)).toEqual([]);
+    expect(ruleCopies.validate(overLimit, noCopies)).toHaveLength(1);
   });
 
   it('allows nine Nazgûl in a singleton format', () => {

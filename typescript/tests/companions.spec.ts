@@ -60,6 +60,14 @@ describe('companions', () => {
     expect(breaking(companion, startingDeck)).toEqual(['break']);
   });
 
+  it.each(['Cat', 'Elemental', 'Nightmare', 'Dinosaur', 'Beast'])(
+    'Kaheera, the Orphanguard passes a %s',
+    (type) => {
+      const startingDeck = [card('pass', { typeLine: `Creature — ${type}` })];
+      expect(breaking('Kaheera, the Orphanguard', startingDeck)).toEqual([]);
+    },
+  );
+
   describe('Umori, the Collector', () => {
     it('passes nonland cards that share a card type', () => {
       const startingDeck = [
@@ -85,6 +93,29 @@ describe('companions', () => {
         card('island', land),
       ];
       expect(breaking('Umori, the Collector', startingDeck)).toEqual(['bolt']);
+    });
+
+    it.each([
+      ['Artifact', 'Artifact'],
+      ['Battle', 'Battle — Siege'],
+      ['Enchantment', 'Enchantment'],
+      ['Instant', 'Instant'],
+      ['Planeswalker', 'Planeswalker — Jace'],
+    ])('flags the sorcery in a %s deck', (_type, typeLine) => {
+      const startingDeck = [
+        card('shared', { typeLine, amount: 2 }),
+        card('rite', { typeLine: 'Sorcery' }),
+      ];
+      expect(breaking('Umori, the Collector', startingDeck)).toEqual(['rite']);
+    });
+
+    it('flags the creature in a Kindred deck of instants and sorceries', () => {
+      const startingDeck = [
+        card('kindred instant', { typeLine: 'Kindred Instant — Elf' }),
+        card('kindred sorcery', { typeLine: 'Kindred Sorcery — Elf' }),
+        card('elf', { typeLine: 'Creature — Elf' }),
+      ];
+      expect(breaking('Umori, the Collector', startingDeck)).toEqual(['elf']);
     });
   });
 

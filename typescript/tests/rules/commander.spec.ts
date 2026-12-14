@@ -141,6 +141,10 @@ describe('rules/commander', () => {
       expect(validate([partnerWith(PIR, TOOTHY), other])).toHaveLength(1);
     });
 
+    it('rejects a partner with whose partner has no text', () => {
+      expect(validate([partnerWith(PIR, TOOTHY), legend(TOOTHY)])).toHaveLength(1);
+    });
+
     it('rejects a partner with paired with a plain partner', () => {
       const plain = legend(TOOTHY, {
         oracleText: 'Partner (You can have two commanders if both have partner.)',
@@ -208,6 +212,7 @@ describe('rules/commander', () => {
     it.each([
       ['a Time Lord without Doctor', 'Time Lord Rogue'],
       ['a Doctor that is no Time Lord', 'Human Doctor'],
+      ['a Time Lord Doctor with another creature type', 'Time Lord Doctor Rogue'],
     ])('rejects a companion with %s', (_, subtypes) => {
       expect(validate([companion, timeLord('other', subtypes)])).toHaveLength(1);
     });
@@ -215,6 +220,28 @@ describe('rules/commander', () => {
     it('rejects two companions', () => {
       expect(validate([companion, { ...companion, id: 'other', name: 'Other' }])).toHaveLength(1);
     });
+  });
+
+  it.each([
+    ['Partner', 'Your other commander has Partner', legend('b', { oracleText: 'Partner' })],
+    [
+      'Partner with',
+      'Your commander has Partner with b',
+      legend('b', { oracleText: 'Partner with a' }),
+    ],
+    [
+      'Choose a Background',
+      'Each player may Choose a Background',
+      card('b', { typeLine: 'Legendary Enchantment — Background' }),
+    ],
+    [
+      "Doctor's companion",
+      "Your other commander has Doctor's companion",
+      legend('b', { typeLine: 'Legendary Creature — Time Lord Doctor' }),
+    ],
+  ])('pairs on a %s line only at the start of a line', (_, oracleText, second) => {
+    const messages = validate([legend('a', { oracleText }), second]).map((issue) => issue.message);
+    expect(messages).toContain("a and b can't be commanders together");
   });
 
   it('counts the amount of a commander row', () => {

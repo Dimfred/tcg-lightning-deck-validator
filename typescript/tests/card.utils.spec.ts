@@ -28,4 +28,43 @@ describe('cardUtils', () => {
       expect(cardUtils.subtypes(room)).toEqual(['Room']);
     });
   });
+
+  describe('isPermanent', () => {
+    it.each([
+      'Artifact',
+      'Battle — Siege',
+      'Legendary Creature — Elf',
+      'Enchantment — Aura',
+      'Land',
+      'Legendary Planeswalker — Jace',
+    ])('is true for %s', (typeLine) => {
+      expect(cardUtils.isPermanent(card('permanent', { typeLine }))).toBe(true);
+    });
+
+    it.each(['Instant', 'Sorcery', 'Kindred Instant — Elf'])('is false for %s', (typeLine) => {
+      expect(cardUtils.isPermanent(card('spell', { typeLine }))).toBe(false);
+    });
+  });
+
+  describe('hasCreatureType', () => {
+    const typeLine = 'Creature — Shapeshifter';
+
+    it('is not every creature type when the text only names a changeling card', () => {
+      const oracleText = 'Search your library for a card named Changeling Outcast.';
+      expect(cardUtils.hasCreatureType(card('tutor', { typeLine, oracleText }), 'Cat')).toBe(false);
+    });
+
+    it('finds the self reference on a later line', () => {
+      const oracleText = 'Flying\nTest Morph is every creature type.';
+      expect(cardUtils.hasCreatureType(card('Test Morph', { typeLine, oracleText }), 'Cat')).toBe(
+        true,
+      );
+    });
+
+    it('matches a name with regex characters literally', () => {
+      const name = 'B.F.M. (Big Furry Monster)';
+      const oracleText = `${name} is every creature type.`;
+      expect(cardUtils.hasCreatureType(card(name, { typeLine, oracleText }), 'Cat')).toBe(true);
+    });
+  });
 });

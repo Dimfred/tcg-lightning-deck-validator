@@ -24,6 +24,13 @@ describe('rules/companion', () => {
     expect(validate([companion('lurrus')])).toEqual([]);
   });
 
+  it('errors on a card that names companion only mid-line', () => {
+    const fake = card('fake', { oracleText: 'Your Companion — whatever it is — costs {1} less.' });
+    expect(validate([fake])).toEqual([
+      expect.objectContaining({ message: 'Not a companion: fake' }),
+    ]);
+  });
+
   it('errors on a card without companion', () => {
     expect(validate([card('bolt')])).toEqual([
       expect.objectContaining({
