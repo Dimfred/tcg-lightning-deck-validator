@@ -6,6 +6,8 @@ export interface DeckCard {
   amount: number;
   typeLine: string;
   oracleText: string | null;
+  power: string | null;
+  toughness: string | null;
   colorIdentity: string[];
   legalities: Partial<Record<string, DeckCardLegality>>;
 }

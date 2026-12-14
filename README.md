@@ -32,7 +32,7 @@ Format ids are the [Scryfall legality keys](https://scryfall.com/docs/api/cards)
 | `sideboard-size` | error    | above the maximum                                                      |
 | `copy-limit`     | error    | copies per card name, commander, mainboard and sideboard summed        |
 | `commander`      | warning  | no commander                                                           |
-| `commander`      | error    | not a legendary creature (front face) or "can be your commander", more than two, two that don't pair |
+| `commander`      | error    | not a legendary creature, Vehicle or Spacecraft with power / toughness (front face) or "can be your commander", more than two, two that don't pair |
 | `color-identity` | error    | a card outside the combined color identity of the commanders, skipped without a commander |
 
 Commander pairs (read from the oracle text): Partner, Partner—&lt;group&gt; with the same group (e.g. Friends forever), Partner with (both name each other), Choose a Background + a Background, Doctor's companion + a Time Lord Doctor.
@@ -58,6 +58,8 @@ const deck: Deck = {
       amount: 4,
       typeLine: 'Instant',
       oracleText: 'Lightning Bolt deals 3 damage to any target.',
+      power: null,
+      toughness: null,
       colorIdentity: ['R'],
       legalities: { pauper: 'legal' },
     },
@@ -73,6 +75,7 @@ if (TCGLightningDeckValidator.supports('pauper')) {
 
 - `id` is yours: issues about specific cards return those ids in `deckCardIds`, so you can mark the offending rows. Deck wide issues (sizes) have an empty list.
 - `supports(format)` narrows any string to a supported `DeckFormat`.
+- `power` / `toughness` are the Scryfall strings of the front face, `null` when the card has no power / toughness box.
 - `colorIdentity` uses the Scryfall letters (`W`, `U`, `B`, `R`, `G`), for a double faced card pass the `oracle_text` of its `card_faces` joined by a newline (Scryfall leaves the top level one empty).
 - There is no companion section yet: put the companion into `sideboard`, leave maybeboard and tokens out.
 

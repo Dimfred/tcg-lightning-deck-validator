@@ -64,10 +64,16 @@ function pairing(commanders: DeckCard[]): DeckValidationIssue[] {
   return [issue(`${first.name} and ${second.name} can't be commanders together`, ids)];
 }
 
+// 903.3: a legendary creature, Vehicle, or Spacecraft with a power / toughness box
 function canLead(card: DeckCard): boolean {
-  const face = frontFace(card);
-  if (face.includes('Legendary') && face.includes('Creature')) return true;
-  return card.oracleText?.includes('can be your commander') ?? false;
+  if (card.oracleText?.includes('can be your commander')) return true;
+
+  const [types, subtypes = ''] = frontFace(card).split(' — ');
+  const typeWords = types.split(' ');
+  const subtypeWords = subtypes.split(' ');
+  if (!typeWords.includes('Legendary')) return false;
+  if (typeWords.includes('Creature') || subtypeWords.includes('Vehicle')) return true;
+  return subtypeWords.includes('Spacecraft') && card.power !== null;
 }
 
 function isChosenBackground(card: DeckCard, commanders: DeckCard[]): boolean {

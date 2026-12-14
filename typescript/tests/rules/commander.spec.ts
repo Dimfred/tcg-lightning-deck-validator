@@ -38,6 +38,11 @@ describe('rules/commander', () => {
         oracleText: 'leader can be your commander.',
       }),
     ],
+    ['a legendary Vehicle', card('leader', { typeLine: 'Legendary Artifact — Vehicle' })],
+    [
+      'a legendary Spacecraft with power / toughness',
+      card('leader', { typeLine: 'Legendary Artifact — Spacecraft', power: '4', toughness: '3' }),
+    ],
   ])('passes %s', (_, commander) => {
     expect(validate([commander])).toEqual([]);
   });
@@ -46,6 +51,8 @@ describe('rules/commander', () => {
     ['a non-legendary creature', 'Creature — Test'],
     ['a legendary non-creature', 'Legendary Artifact'],
     ['a legendary back face only', 'Creature — Test // Legendary Creature — Test'],
+    ['a non-legendary Vehicle', 'Artifact — Vehicle'],
+    ['a legendary Spacecraft without power / toughness', 'Legendary Artifact — Spacecraft'],
   ])('errors on %s', (_, typeLine) => {
     expect(validate([card('leader', { typeLine })])).toEqual([
       expect.objectContaining({
