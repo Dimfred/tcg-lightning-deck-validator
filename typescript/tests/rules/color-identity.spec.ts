@@ -4,7 +4,11 @@ import type { FormatLimits } from '../../src/formats';
 import * as ruleColorIdentity from '../../src/rules/color-identity';
 import { card, group } from '../deck.fixtures';
 
-const limits: FormatLimits = { mainboard: { min: 100, max: 100 }, copies: 1, commander: true };
+const limits: FormatLimits = {
+  mainboard: { min: 100, max: 100 },
+  copies: 1,
+  commander: 'commander',
+};
 const boros = [
   card('red leader', { colorIdentity: ['R'] }),
   card('white partner', { colorIdentity: ['W'] }),

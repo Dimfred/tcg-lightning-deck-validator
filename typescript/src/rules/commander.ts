@@ -18,7 +18,7 @@ const CREATURE_OUTSIDE_BATTLEFIELD = /isn't on the battlefield, it's an? [^.]*cr
 const PAIRINGS: readonly Pairing[] = [partner, partnerWith, background, doctorsCompanion];
 
 export function validate(deck: Deck, limits: FormatLimits): DeckValidationIssue[] {
-  if (!limits.commander) return [];
+  if (limits.commander !== 'commander') return [];
 
   const commanders = deck.commander.flatMap((card) => Array<DeckCard>(card.amount).fill(card));
   if (commanders.length === 0) {

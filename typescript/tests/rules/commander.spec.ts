@@ -4,7 +4,11 @@ import type { FormatLimits } from '../../src/formats';
 import * as ruleCommander from '../../src/rules/commander';
 import { card, deck } from '../deck.fixtures';
 
-const limits: FormatLimits = { mainboard: { min: 100, max: 100 }, copies: 1, commander: true };
+const limits: FormatLimits = {
+  mainboard: { min: 100, max: 100 },
+  copies: 1,
+  commander: 'commander',
+};
 const legend = (name: string, overrides: Partial<DeckCard> = {}) =>
   card(name, { typeLine: 'Legendary Creature — Test', ...overrides });
 const validate = (commanders: DeckCard[], formatLimits = limits) =>

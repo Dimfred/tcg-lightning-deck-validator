@@ -50,7 +50,11 @@ describe('rules/size mainboard', () => {
   });
 
   describe('Whtz, the Bibliophile', () => {
-    const capped: FormatLimits = { ...limits, mainboard: { min: 100, max: 100 }, commander: true };
+    const capped: FormatLimits = {
+      ...limits,
+      mainboard: { min: 100, max: 100 },
+      commander: 'commander',
+    };
     const whtz = [card('Whtz, the Bibliophile')];
 
     it('lifts the maximum', () => {
@@ -109,7 +113,11 @@ describe('rules/size sideboard', () => {
   });
 
   it('keeps the companion outside the game in commander', () => {
-    const commanderLimits: FormatLimits = { ...limits, sideboard: { max: 0 }, commander: true };
+    const commanderLimits: FormatLimits = {
+      ...limits,
+      sideboard: { max: 0 },
+      commander: 'commander',
+    };
     const result = ruleSize.validate(
       deck([card('bolt', { amount: 60 })], [], [], [card('lurrus')]),
       commanderLimits,
