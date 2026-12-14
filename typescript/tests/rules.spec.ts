@@ -362,6 +362,14 @@ describe('Rules.validate, a companion in the sideboard', () => {
     ]);
   });
 
+  it('takes two printings of one Companion card as one companion', () => {
+    const printings = [gyruda(), gyruda({ id: 'other printing' })];
+    const issues = new Rules(deck(sixty, printings)).validate('pauper');
+    expect(messages(issues)).toEqual([
+      '1 card breaks the companion condition of Gyruda, Doom of Depths',
+    ]);
+  });
+
   it('counts the other copies as sideboard cards in Commander', () => {
     const commander = [
       card('leader', { ...commanderLegal, typeLine: 'Legendary Creature — Human' }),
