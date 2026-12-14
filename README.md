@@ -30,7 +30,7 @@ Format ids are the [Scryfall legality keys](https://scryfall.com/docs/api/cards)
 | `mainboard-size` | warning  | below the minimum (an unfinished deck)                                 |
 | `mainboard-size` | error    | above the maximum, for formats that have one                           |
 | `sideboard-size` | error    | above the maximum                                                      |
-| `copy-limit`     | error    | copies per card name, commander, mainboard and sideboard summed        |
+| `copy-limit`     | error    | copies per card (`oracleId`), commander, mainboard, sideboard and companion summed |
 | `commander`      | warning  | no commander                                                           |
 | `commander`      | error    | not a legendary creature, Vehicle or Spacecraft with power / toughness (front face) or "can be your commander", more than two, two that don't pair |
 | `color-identity` | error    | a card outside the combined color identity of the commanders, skipped without a commander |
@@ -49,7 +49,7 @@ Copy limit exceptions:
 - basic lands (`Basic` supertype, also snow basics) have no limit
 - the card's oracle text wins over the format limit: "A deck can have any number of cards named …" has no limit, "… up to seven cards named …" / "… only one card named …" set their own (one to nine)
 
-Copies and legality are grouped by the Scryfall `oracle_id`, so different printings of the same card count together, also reversible ones named `Steam Vents // Steam Vents`.
+Copies and legality are grouped by the Scryfall `oracle_id`, so different printings of the same card count together.
 
 ## TypeScript
 
@@ -87,8 +87,9 @@ if (TCGLightningDeckValidator.supports('pauper')) {
 - `id` is yours: issues about specific cards return those ids in `deckCardIds`, so you can mark the offending rows. Deck wide issues (sizes) have an empty list.
 - `supports(format)` narrows any string to a supported `DeckFormat`.
 - `power` / `toughness` are the Scryfall strings of the front face, `null` when the card has no power / toughness box.
-- `colorIdentity` uses the Scryfall letters (`W`, `U`, `B`, `R`, `G`), for a double faced card pass the `oracle_text` of its `card_faces` joined by a newline (Scryfall leaves the top level one empty).
-- `companion` counts toward the sideboard size, except in Commander where it stays outside the game. Copies, legality and color identity check it in every format.
+- `colorIdentity` uses the Scryfall letters (`W`, `U`, `B`, `R`, `G`).
+- `oracleText` of a multi-face card is the `oracle_text` of its `card_faces` joined by a newline (Scryfall leaves the top level one empty).
+- `companion` counts toward the sideboard size, except in Commander where it stays outside the game. Copies and legality check it in every format, color identity in Commander.
 - `manaCost` is the Scryfall `mana_cost`, `null` without one.
 - Multi-face cards: split cards (`layout: split`) pass `typeLine` and `manaCost` as Scryfall gives them (`Instant // Sorcery`, `{1}{R} // {1}{U}`), both halves count (CR 709.4). Every other layout (adventure, transform, modal DFC, flip, reversible) passes only its front face's (`card_faces[0]`).
 - Reversible cards (`layout: reversible_card`, `Okaun, Eye of Chaos // Okaun, Eye of Chaos`) have an empty top level on Scryfall: pass `name`, `manaValue` (`cmc`), `power` / `toughness` from `card_faces[0]` too, otherwise "Partner with Okaun, Eye of Chaos" doesn't find its pair.
