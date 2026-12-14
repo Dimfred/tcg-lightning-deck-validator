@@ -304,6 +304,10 @@ describe('rules/commander pauper commander', () => {
       'a Spacecraft with power',
       uncommon('leader', { typeLine: 'Artifact — Spacecraft', power: '3' }),
     ],
+    [
+      '"can be your commander" card (PDH CR 906.3a)',
+      uncommon('leader', { typeLine: 'Sorcery', oracleText: 'leader can be your commander.' }),
+    ],
   ])('accepts an uncommon %s', (_, commander) => {
     expect(validatePauper([commander])).toEqual([]);
   });
@@ -326,13 +330,6 @@ describe('rules/commander pauper commander', () => {
     [
       'a land creature (Dryad Arbor)',
       uncommon('leader', { typeLine: 'Land Creature — Forest Dryad' }),
-    ],
-    [
-      'a "can be your commander" planeswalker',
-      uncommon('leader', {
-        typeLine: 'Legendary Planeswalker — Test',
-        oracleText: 'leader can be your commander.',
-      }),
     ],
     ['a Spacecraft without power', uncommon('leader', { typeLine: 'Artifact — Spacecraft' })],
     [

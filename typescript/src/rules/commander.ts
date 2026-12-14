@@ -66,9 +66,9 @@ function pairing(commanders: DeckCard[], pairings: readonly Pairing[]): DeckVali
 // 903.3: a legendary creature, Vehicle, or Spacecraft with a power / toughness box,
 // PDH (pdhhomebase.com/rules) drops legendary and asks for a nonland card
 function canLead(card: DeckCard, pauper: boolean): boolean {
+  if (card.oracleText?.includes('can be your commander')) return true;
   const types = cardUtils.types(card);
   if (pauper) return !types.includes('Land') && isCreatureLike(card);
-  if (card.oracleText?.includes('can be your commander')) return true;
 
   if (!types.includes('Legendary')) return false;
   return isCreatureLike(card) || CREATURE_OUTSIDE_BATTLEFIELD.test(card.oracleText ?? '');

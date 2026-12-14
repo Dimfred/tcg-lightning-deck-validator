@@ -47,7 +47,7 @@ Format ids are the [Scryfall legality keys](https://scryfall.com/docs/api/cards)
 | `copy-limit`     | error    | copies per card (`oracleId`), commander, mainboard, sideboard and companion summed |
 | `commander`      | warning  | no commander                                                           |
 | `commander`      | error    | not a legendary creature (also outside the battlefield, Grist), Vehicle or Spacecraft with power / toughness (front face), a Background next to its chooser or "can be your commander", more than two, two that don't pair |
-| `commander`      | error    | Pauper Commander: not a nonland creature, Vehicle or Spacecraft with power / toughness (legendary not needed), not printed at uncommon (also its Background), two that don't pair (no Doctor's companion) |
+| `commander`      | error    | Pauper Commander: not a nonland creature, Vehicle or Spacecraft with power / toughness (legendary not needed) or "can be your commander", not printed at uncommon (also its Background), two that don't pair (no Doctor's companion) |
 | `commander`      | warning  | Oathbreaker: no oathbreaker, fewer signature spells than oathbreakers |
 | `commander`      | error    | Oathbreaker: a card in the commander section that is neither a planeswalker (front face) nor an instant / sorcery, more than two oathbreakers, two without Partner / Partner with, more signature spells than oathbreakers, a signature spell outside every oathbreaker's own color identity, two spells that need the same oathbreaker |
 | `color-identity` | error    | a card outside the combined color identity of the commanders (Oathbreaker: of the oathbreakers, signature spells left to the `commander` rule), skipped without a commander |
