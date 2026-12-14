@@ -80,6 +80,32 @@ describe('rules/commander', () => {
     ]);
   });
 
+  describe('partner', () => {
+    const PARTNER = 'Partner (You can have two commanders if both have partner.)';
+    const FATHER_AND_SON =
+      'Partner—Father & son (You can have two commanders if both have this ability.)';
+    const FRIENDS_FOREVER =
+      'Partner—Friends forever (You can have two commanders if both have this ability.)';
+    const partner = (name: string, line: string) =>
+      legend(name, { oracleText: `Test ability.\n${line}` });
+
+    it.each([
+      ['partner', PARTNER],
+      ['partner—father & son', FATHER_AND_SON],
+      ['partner—friends forever', FRIENDS_FOREVER],
+    ])('pairs two with %s', (_, line) => {
+      expect(validate([partner('a', line), partner('b', line)])).toEqual([]);
+    });
+
+    it.each([
+      ['partner and no partner', PARTNER, 'Test ability.'],
+      ['partner and partner—friends forever', PARTNER, FRIENDS_FOREVER],
+      ['two different partner— groups', FATHER_AND_SON, FRIENDS_FOREVER],
+    ])('rejects %s', (_, first, second) => {
+      expect(validate([partner('a', first), partner('b', second)])).toHaveLength(1);
+    });
+  });
+
   it('counts the amount of a commander row', () => {
     expect(validate([legend('a', { amount: 2 })])).toEqual([
       expect.objectContaining({ message: "a and a can't be commanders together" }),

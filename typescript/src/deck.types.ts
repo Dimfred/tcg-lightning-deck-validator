@@ -7,7 +7,6 @@ export interface DeckCard {
   typeLine: string;
   oracleText: string | null;
   colorIdentity: string[];
-  keywords: string[];
   legalities: Partial<Record<string, DeckCardLegality>>;
 }
 

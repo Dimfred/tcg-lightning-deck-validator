@@ -7,7 +7,6 @@ export const card = (name: string, overrides: Partial<DeckCard> = {}): DeckCard 
   typeLine: 'Creature — Test',
   oracleText: null,
   colorIdentity: [],
-  keywords: [],
   legalities: {},
   ...overrides,
 });

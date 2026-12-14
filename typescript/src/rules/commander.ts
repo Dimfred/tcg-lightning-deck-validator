@@ -6,7 +6,15 @@ const MAX_COMMANDERS = 2;
 
 type Pairing = (first: DeckCard, second: DeckCard) => boolean;
 
-const PAIRINGS: readonly Pairing[] = [];
+// "Partner (...)" or "Partner—Friends forever (...)", not "Partner with <name>"
+const PARTNER_LINE = /^Partner(?:—([^(\n]+?))?(?: \(|$)/m;
+
+const partner: Pairing = (first, second) => {
+  const group = partnerGroup(first);
+  return group !== null && group === partnerGroup(second);
+};
+
+const PAIRINGS: readonly Pairing[] = [partner];
 
 export function validate(deck: Deck, limits: FormatLimits): DeckValidationIssue[] {
   if (!limits.commander) return [];
@@ -41,6 +49,12 @@ function canLead(card: DeckCard): boolean {
   const frontFace = card.typeLine.split(' // ')[0];
   if (frontFace.includes('Legendary') && frontFace.includes('Creature')) return true;
   return card.oracleText?.includes('can be your commander') ?? false;
+}
+
+function partnerGroup(card: DeckCard): string | null {
+  const match = card.oracleText?.match(PARTNER_LINE);
+  if (!match) return null;
+  return match[1] ?? '';
 }
 
 function issue(message: string, deckCardIds: string[]): DeckValidationIssue {
