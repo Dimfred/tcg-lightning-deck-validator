@@ -5,6 +5,7 @@ export interface DeckCard {
   name: string;
   amount: number;
   typeLine: string;
+  manaValue: number;
   oracleText: string | null;
   power: string | null;
   toughness: string | null;

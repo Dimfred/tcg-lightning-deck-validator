@@ -42,4 +42,52 @@ describe('rules/color-identity', () => {
       }),
     ]);
   });
+
+  describe('rulebreakers', () => {
+    const black = (typeLine: string, manaValue = 0) =>
+      group('black', { typeLine, manaValue, colorIdentity: ['B'] });
+    const validate = (commander: string, typeLine: string, manaValue?: number) =>
+      ruleColorIdentity.validate(
+        [black(typeLine, manaValue)],
+        [card(commander, { colorIdentity: ['W'] })],
+        limits,
+      );
+
+    it.each([
+      ['Grizzlegom, Hurloon Hero', 'Land', 0],
+      ['Maular, the Next Evolution', 'Creature — Dinosaur', 7],
+      ['Maular, the Next Evolution', 'Basic Land — Swamp', 0],
+      ['Seluma, Light of Aysen', 'Creature — Angel', 0],
+      ['Seluma, Light of Aysen', 'Basic Snow Land — Swamp', 0],
+      ['The Everforger', 'Artifact Creature — Construct', 0],
+      ['The Everforger', 'Artifact — Equipment', 0],
+      ['The Unluckiest Planeswalker', 'Enchantment — Aura', 0],
+      ['Tolabow, Loch Rascal', 'Basic Land — Swamp', 0],
+      ['Valko Indorian', 'Creature — Phyrexian Horror', 0],
+    ])('%s allows a black %s (mana value %d)', (commander, typeLine, manaValue) => {
+      expect(validate(commander, typeLine, manaValue)).toEqual([]);
+    });
+
+    it.each([
+      ['Grizzlegom, Hurloon Hero', 'Creature — Minotaur', 0],
+      ['Maular, the Next Evolution', 'Creature — Dinosaur', 6],
+      ['Seluma, Light of Aysen', 'Creature — Human', 0],
+      ['The Everforger', 'Artifact', 0],
+      ['The Unluckiest Planeswalker', 'Enchantment', 0],
+      ['Tolabow, Loch Rascal', 'Land — Swamp', 0],
+      ['Valko Indorian', 'Creature — Horror', 0],
+    ])('%s rejects a black %s (mana value %d)', (commander, typeLine, manaValue) => {
+      expect(validate(commander, typeLine, manaValue)).toHaveLength(1);
+    });
+
+    it('applies the rulebreaker of the partner too', () => {
+      const commanders = [
+        card('leader', { colorIdentity: ['W'] }),
+        card('Seluma, Light of Aysen', { colorIdentity: ['W'] }),
+      ];
+      expect(ruleColorIdentity.validate([black('Creature — Angel')], commanders, limits)).toEqual(
+        [],
+      );
+    });
+  });
 });
