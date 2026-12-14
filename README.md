@@ -105,6 +105,7 @@ make format
 make lint    # lint + type-check
 make test
 make test-cov  # coverage, text summary + lcov in coverage/
+make test-mutation  # mutation testing, surviving mutants = code no test guards, html in reports/mutation/
 make help    # all targets
 ```
 

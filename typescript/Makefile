@@ -24,6 +24,9 @@ test: ## run the tests, extra args with ARGS=...
 test-cov: ## run the tests with coverage, text summary + lcov in coverage/
 	bun test --coverage --coverage-reporter=text --coverage-reporter=lcov --coverage-dir=coverage $(ARGS)
 
+test-mutation: ## mutation test src, surviving mutants = code no test guards, html report in reports/mutation/
+	bunx stryker run
+
 ######################################################################
 # HELP
 help: ## print this help

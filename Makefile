@@ -20,6 +20,9 @@ test: ## test all languages
 test-cov: ## test all languages with coverage
 	$(MAKE) -C typescript test-cov
 
+test-mutation: ## mutation test all languages
+	$(MAKE) -C typescript test-mutation
+
 ######################################################################
 # HELP
 help: ## print this help
