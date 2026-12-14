@@ -144,7 +144,7 @@ describe('Rules.validate', () => {
     ];
     const mainboard = [
       card('Rhystic Study', { legalities: { paupercommander: 'banned' }, colorIdentity: ['U'] }),
-      card('uncommon', { legalities: { paupercommander: 'not_legal' } }),
+      card('uncommon', { legalities: { paupercommander: 'not_legal', vintage: 'legal' } }),
       card('plains', { ...pdhLegal, typeLine: 'Basic Land — Plains', amount: 97 }),
     ];
     const issues = new Rules(deck(mainboard, [], commander)).validate('paupercommander');
