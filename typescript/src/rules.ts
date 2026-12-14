@@ -28,7 +28,7 @@ export class Rules {
     ];
   }
 
-  // reversible printings ("Steam Vents // Steam Vents") share the oracle id, not the name
+  // the oracle id is the one identity every printing of a card shares
   private groupByOracleId(): DeckCardGroup[] {
     const groups = new Map<string, DeckCardGroup>();
     const { commander, mainboard, sideboard, companion } = this.deck;

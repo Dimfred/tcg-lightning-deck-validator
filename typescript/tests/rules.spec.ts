@@ -17,11 +17,11 @@ describe('Rules.validate', () => {
     ]);
   });
 
-  it('groups a reversible printing with the card by oracle id', () => {
+  it('groups printings by oracle id, not by name', () => {
     const vents = { ...legal, oracleId: 'vents', typeLine: 'Land' };
     const mainboard = [
       card('Steam Vents', { ...vents, id: 'vents-a', amount: 3 }),
-      card('Steam Vents // Steam Vents', { ...vents, id: 'vents-b', amount: 2 }),
+      card('Steam Vents (other printing)', { ...vents, id: 'vents-b', amount: 2 }),
       card('mountain', { ...legal, typeLine: 'Basic Land — Mountain', amount: 55 }),
     ];
     expect(new Rules(deck(mainboard)).validate('pauper')).toEqual([
