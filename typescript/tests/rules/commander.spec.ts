@@ -313,10 +313,15 @@ describe('rules/commander pauper commander', () => {
   });
 
   it.each([
-    ['common', ['common']],
-    ['digital only', []],
-  ])('rejects a creature printed %s', (_, printedRarities) => {
-    expect(validatePauper([card('leader', { printedRarities })])).toEqual([
+    ['a creature printed common', {}, ['common']],
+    ['a creature printed digital only', {}, []],
+    [
+      'a rare "can be your commander" planeswalker (Teferi, Temporal Archmage)',
+      { typeLine: 'Legendary Planeswalker — Teferi', oracleText: 'leader can be your commander.' },
+      ['rare'],
+    ],
+  ])('rejects %s', (_, overrides, printedRarities) => {
+    expect(validatePauper([card('leader', { ...overrides, printedRarities })])).toEqual([
       expect.objectContaining({
         ruleId: 'commander',
         severity: 'error',
