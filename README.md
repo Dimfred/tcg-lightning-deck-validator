@@ -92,7 +92,7 @@ if (TCGLightningDeckValidator.supports('pauper')) {
 - `manaCost` is the Scryfall `mana_cost`, `null` without one.
 - Multi-face cards: split cards (`layout: split`) pass `typeLine` and `manaCost` as Scryfall gives them (`Instant // Sorcery`, `{1}{R} // {1}{U}`), both halves count (CR 709.4). Every other layout (adventure, transform, modal DFC, flip, reversible) passes only its front face's (`card_faces[0]`).
 - Reversible cards (`layout: reversible_card`, `Okaun, Eye of Chaos // Okaun, Eye of Chaos`) have an empty top level on Scryfall: pass `oracleId` (`oracle_id`), `name`, `manaValue` (`cmc`), `power` from `card_faces[0]` too, otherwise "Partner with Okaun, Eye of Chaos" doesn't find its pair.
-- Leave maybeboard, tokens and meld results (`all_parts` component `meld_result`, e.g. Brisela, Voice of Nightmares) out, they are the back of two cards and can't be in a deck.
+- Leave maybeboard, tokens and meld results out. A meld result (Brisela, Voice of Nightmares) is the combined back face of two cards (CR 713.1) and can't be in a deck: the card's own `all_parts` entry, matched by `name` (`id` points to one printing only), has component `meld_result`. Its front halves (Bruna, Gisela) list the result too, they stay.
 
 ## Development
 
