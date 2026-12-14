@@ -298,6 +298,7 @@ describe('rules/commander pauper commander', () => {
 
   it.each([
     ['a nonlegendary creature', uncommon('leader')],
+    ['a legendary creature', uncommon('leader', { typeLine: 'Legendary Creature — Test' })],
     ['a Vehicle', uncommon('leader', { typeLine: 'Artifact — Vehicle' })],
     [
       'a Spacecraft with power',
@@ -334,17 +335,24 @@ describe('rules/commander pauper commander', () => {
       }),
     ],
     ['a Spacecraft without power', uncommon('leader', { typeLine: 'Artifact — Spacecraft' })],
+    [
+      'a creature only outside the battlefield (Grist)',
+      uncommon('leader', {
+        typeLine: 'Legendary Planeswalker — Grist',
+        oracleText: "As long as leader isn't on the battlefield, it's a 1/1 Insect creature",
+      }),
+    ],
   ])('rejects %s', (_, commander) => {
     expect(validatePauper([commander])).toEqual([
       expect.objectContaining({ message: 'Not a valid commander: leader' }),
     ]);
   });
 
-  it('pairs partners', () => {
-    const partners = [
-      uncommon('a', { oracleText: 'Partner' }),
-      uncommon('b', { oracleText: 'Partner' }),
-    ];
+  it.each([
+    ['partners', 'Partner', 'Partner'],
+    ['partner with', 'Partner with b', 'Partner with a'],
+  ])('pairs %s', (_, first, second) => {
+    const partners = [uncommon('a', { oracleText: first }), uncommon('b', { oracleText: second })];
     expect(validatePauper(partners)).toEqual([]);
   });
 
@@ -360,6 +368,13 @@ describe('rules/commander pauper commander', () => {
     it('rejects a common Background', () => {
       expect(validatePauper([chooser, background(['common'])])).toEqual([
         expect.objectContaining({ message: 'Not printed at uncommon: Folk Hero' }),
+      ]);
+    });
+
+    it('rejects a common chooser next to its uncommon Background', () => {
+      const common = { ...chooser, printedRarities: ['common'] };
+      expect(validatePauper([common, background(['uncommon'])])).toEqual([
+        expect.objectContaining({ message: 'Not printed at uncommon: leader' }),
       ]);
     });
   });
