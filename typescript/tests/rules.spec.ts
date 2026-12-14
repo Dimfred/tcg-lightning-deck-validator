@@ -93,21 +93,24 @@ describe('Rules.validate', () => {
     ]);
   });
 
-  it('runs standard with its own legality key and limits, no mainboard maximum', () => {
-    const standardLegal = { legalities: { standard: 'legal' } } as const;
-    const mainboard = [
-      card('bolt', { legalities: { pauper: 'legal' } }),
-      card('cut', { ...standardLegal, amount: 5 }),
-      card('mountain', { ...standardLegal, typeLine: 'Basic Land — Mountain', amount: 60 }),
-    ];
-    const sideboard = [card('mountain', { ...standardLegal, id: 'side-mountain', amount: 16 })];
-    const issues = new Rules(deck(mainboard, sideboard)).validate('standard');
-    expect(issues.map((issue) => issue.message)).toEqual([
-      'Not legal: bolt',
-      '16 / 15 sideboard cards, allows at most 15',
-      '5 / 4 copies of cut',
-    ]);
-  });
+  it.each(['standard', 'pioneer'] as const)(
+    'runs %s with its own legality key and limits, no mainboard maximum',
+    (format) => {
+      const formatLegal = { legalities: { [format]: 'legal' as const } };
+      const mainboard = [
+        card('bolt', { legalities: { pauper: 'legal' } }),
+        card('cut', { ...formatLegal, amount: 5 }),
+        card('mountain', { ...formatLegal, typeLine: 'Basic Land — Mountain', amount: 60 }),
+      ];
+      const sideboard = [card('mountain', { ...formatLegal, id: 'side-mountain', amount: 16 })];
+      const issues = new Rules(deck(mainboard, sideboard)).validate(format);
+      expect(issues.map((issue) => issue.message)).toEqual([
+        'Not legal: bolt',
+        '16 / 15 sideboard cards, allows at most 15',
+        '5 / 4 copies of cut',
+      ]);
+    },
+  );
 
   it('runs legality, size, then copies', () => {
     const banned = { legalities: { pauper: 'banned' } } as const;
