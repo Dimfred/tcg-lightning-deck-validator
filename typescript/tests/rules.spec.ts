@@ -112,6 +112,19 @@ describe('Rules.validate', () => {
     },
   );
 
+  it.each(['standard', 'pioneer', 'modern', 'legacy', 'vintage'] as const)(
+    'warns below 60 mainboard cards in %s and has no maximum',
+    (format) => {
+      const mountains = (amount: number) => [
+        card('mountain', { legalities: { [format]: 'legal' }, typeLine: 'Basic Land', amount }),
+      ];
+      expect(new Rules(deck(mountains(59))).validate(format)).toEqual([
+        expect.objectContaining({ message: '59 / 60 cards, needs at least 60' }),
+      ]);
+      expect(new Rules(deck(mountains(200))).validate(format)).toEqual([]);
+    },
+  );
+
   it('counts a vintage restricted card across mainboard and sideboard', () => {
     const vintageLegal = { legalities: { vintage: 'legal' } } as const;
     const restricted = { legalities: { vintage: 'restricted' } } as const;
@@ -126,6 +139,15 @@ describe('Rules.validate', () => {
         deckCardIds: ['ring-a', 'ring-b'],
       }),
     ]);
+  });
+
+  it('reads the restriction of the validated format (Monastery Mentor, restricted only in vintage)', () => {
+    const legalities = { modern: 'legal', vintage: 'restricted' } as const;
+    const mainboard = [
+      card('Monastery Mentor', { legalities, amount: 4 }),
+      card('mountain', { legalities, typeLine: 'Basic Land — Mountain', amount: 56 }),
+    ];
+    expect(new Rules(deck(mainboard)).validate('modern')).toEqual([]);
   });
 
   it('runs legality, size, then copies', () => {
