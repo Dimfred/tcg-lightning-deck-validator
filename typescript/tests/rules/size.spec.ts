@@ -124,18 +124,17 @@ describe('rules/size sideboard', () => {
     ]);
   });
 
-  it('keeps the companion outside the game in commander', () => {
-    const commanderLimits: FormatLimits = {
-      ...limits,
-      sideboard: { max: 0 },
-      commander: 'commander',
-    };
-    const result = ruleSize.validate(
-      deck([card('bolt', { amount: 60 })], [], [], [card('lurrus')]),
-      commanderLimits,
-    );
-    expect(result).toEqual([]);
-  });
+  it.each(['commander', 'paupercommander'] as const)(
+    'keeps the companion outside the game in %s',
+    (commander) => {
+      const commanderLimits: FormatLimits = { ...limits, sideboard: { max: 0 }, commander };
+      const result = ruleSize.validate(
+        deck([card('bolt', { amount: 60 })], [], [], [card('lurrus')]),
+        commanderLimits,
+      );
+      expect(result).toEqual([]);
+    },
+  );
 
   it('counts the companion as a sideboard card in oathbreaker, which has none', () => {
     const oathbreakerLimits: FormatLimits = {
