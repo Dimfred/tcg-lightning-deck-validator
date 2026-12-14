@@ -6,11 +6,18 @@ export const card = (name: string, overrides: Partial<DeckCard> = {}): DeckCard 
   amount: 1,
   typeLine: 'Creature — Test',
   oracleText: null,
+  colorIdentity: [],
+  keywords: [],
   legalities: {},
   ...overrides,
 });
 
-export const deck = (mainboard: DeckCard[], sideboard: DeckCard[] = []): Deck => ({
+export const deck = (
+  mainboard: DeckCard[],
+  sideboard: DeckCard[] = [],
+  commander: DeckCard[] = [],
+): Deck => ({
+  commander,
   mainboard,
   sideboard,
 });

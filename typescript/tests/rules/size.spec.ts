@@ -30,6 +30,14 @@ describe('rules/size mainboard', () => {
     );
     expect(result.map((issue) => issue.ruleId)).toEqual(['mainboard-size']);
   });
+
+  it('counts the commander section toward the deck size', () => {
+    const result = ruleSize.validate(
+      deck([card('bolt', { amount: 59 })], [], [card('leader')]),
+      limits,
+    );
+    expect(result).toEqual([]);
+  });
 });
 
 describe('rules/size sideboard', () => {
@@ -48,6 +56,20 @@ describe('rules/size sideboard', () => {
     );
     expect(result).toEqual([
       expect.objectContaining({ ruleId: 'sideboard-size', severity: 'error' }),
+    ]);
+  });
+
+  it('errors on any sideboard card when the format allows none', () => {
+    const result = ruleSize.validate(
+      deck([card('bolt', { amount: 60 })], [card('bolt', { amount: 2 })]),
+      { ...limits, sideboard: { max: 0 } },
+    );
+    expect(result).toEqual([
+      expect.objectContaining({
+        ruleId: 'sideboard-size',
+        severity: 'error',
+        message: '2 sideboard cards, the format has no sideboard',
+      }),
     ]);
   });
 

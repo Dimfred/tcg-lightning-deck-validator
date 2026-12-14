@@ -17,6 +17,14 @@ describe('Rules.validate', () => {
     ]);
   });
 
+  it('groups the commander section with the deck', () => {
+    const commander = [card('bolt', { ...legal, id: 'bolt-a' })];
+    const mainboard = [card('bolt', { ...legal, id: 'bolt-b', amount: 59 })];
+    expect(new Rules(deck(mainboard, [], commander)).validate('pauper')).toEqual([
+      expect.objectContaining({ ruleId: 'copy-limit', deckCardIds: ['bolt-a', 'bolt-b'] }),
+    ]);
+  });
+
   it('reports one legality issue per name with every printing', () => {
     const banned = { legalities: { pauper: 'banned' } } as const;
     const mainboard = [

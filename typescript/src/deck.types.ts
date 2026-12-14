@@ -6,10 +6,13 @@ export interface DeckCard {
   amount: number;
   typeLine: string;
   oracleText: string | null;
+  colorIdentity: string[];
+  keywords: string[];
   legalities: Partial<Record<string, DeckCardLegality>>;
 }
 
 export interface Deck {
+  commander: DeckCard[];
   mainboard: DeckCard[];
   sideboard: DeckCard[];
 }

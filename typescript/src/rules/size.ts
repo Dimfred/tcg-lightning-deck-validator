@@ -7,7 +7,7 @@ export function validate(deck: Deck, limits: FormatLimits): DeckValidationIssue[
 }
 
 function mainboard(deck: Deck, limit: FormatLimits['mainboard']): DeckValidationIssue[] {
-  const count = countCards(deck.mainboard);
+  const count = countCards([...deck.commander, ...deck.mainboard]);
   if (count < limit.min) {
     const message = `${count} / ${limit.min} cards, needs at least ${limit.min}`;
     return [new DeckValidationIssue('mainboard-size', 'warning', message)];
@@ -23,7 +23,10 @@ function sideboard(deck: Deck, limit: FormatLimits['sideboard']): DeckValidation
   const count = countCards(deck.sideboard);
   if (!limit || count <= limit.max) return [];
 
-  const message = `${count} / ${limit.max} sideboard cards, allows at most ${limit.max}`;
+  const message =
+    limit.max === 0
+      ? `${count} sideboard card${count === 1 ? '' : 's'}, the format has no sideboard`
+      : `${count} / ${limit.max} sideboard cards, allows at most ${limit.max}`;
   return [new DeckValidationIssue('sideboard-size', 'error', message)];
 }
 

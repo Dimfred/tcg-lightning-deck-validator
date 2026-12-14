@@ -24,7 +24,8 @@ export class Rules {
 
   private groupByName(): DeckCardGroup[] {
     const groups = new Map<string, DeckCardGroup>();
-    for (const card of [...this.deck.mainboard, ...this.deck.sideboard]) {
+    const { commander, mainboard, sideboard } = this.deck;
+    for (const card of [...commander, ...mainboard, ...sideboard]) {
       const group = groups.get(card.name);
       if (!group) {
         groups.set(card.name, {
