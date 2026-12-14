@@ -278,4 +278,45 @@ describe('rules/color-identity', () => {
       );
     });
   });
+
+  // CR 903.12e: "any number of basic lands of one basic land type of their choice"
+  describe('brawl with a colorless commander', () => {
+    const brawlLimits: FormatLimits = { ...limits, commander: 'brawl' };
+    const colorless = [card('Karn', { colorIdentity: [] })];
+    const basic = (name: string, type: string, amount = 1) =>
+      group(name, { typeLine: `Basic Land — ${type}`, colorIdentity: ['G'], amount });
+    const messages = (
+      groups: DeckCardGroup[],
+      commanders = colorless,
+      formatLimits = brawlLimits,
+    ) => ruleColorIdentity.validate(groups, commanders, formatLimits).map((issue) => issue.message);
+
+    it('allows basics of one type, snow basics share it', () => {
+      const groups = [basic('Forest', 'Forest', 30), basic('Snow-Covered Forest', 'Forest')];
+      expect(messages(groups)).toEqual([]);
+    });
+
+    it('flags the basics of a second type, the type with more cards is the choice', () => {
+      const groups = [basic('Forest', 'Forest', 30), basic('Mountain', 'Mountain', 2)];
+      expect(messages(groups)).toEqual(['Outside the commander color identity: Mountain']);
+    });
+
+    it('still flags a colored nonbasic', () => {
+      const groups = [group('bear', { colorIdentity: ['G'] })];
+      expect(messages(groups)).toEqual(['Outside the commander color identity: bear']);
+    });
+
+    it('keeps the basics out with a colored commander', () => {
+      const red = [card('leader', { colorIdentity: ['R'] })];
+      expect(messages([basic('Forest', 'Forest')], red)).toEqual([
+        'Outside the commander color identity: Forest',
+      ]);
+    });
+
+    it('keeps the basics out in Commander', () => {
+      expect(messages([basic('Forest', 'Forest')], colorless, limits)).toEqual([
+        'Outside the commander color identity: Forest',
+      ]);
+    });
+  });
 });

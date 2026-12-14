@@ -2,7 +2,7 @@ export interface FormatLimits {
   mainboard: { min: number; max?: number };
   sideboard?: { max: number };
   copies: number;
-  commander?: 'commander' | 'paupercommander' | 'oathbreaker';
+  commander?: 'commander' | 'paupercommander' | 'brawl' | 'oathbreaker';
   bannedAsCompanion?: readonly string[];
 }
 
@@ -39,6 +39,18 @@ export const FORMATS = {
     sideboard: { max: 0 },
     copies: 1,
     commander: 'paupercommander',
+  },
+  brawl: {
+    mainboard: { min: 100, max: 100 },
+    sideboard: { max: 0 },
+    copies: 1,
+    commander: 'brawl',
+  },
+  standardbrawl: {
+    mainboard: { min: 60, max: 60 },
+    sideboard: { max: 0 },
+    copies: 1,
+    commander: 'brawl',
   },
   oathbreaker: {
     mainboard: { min: 60, max: 60 },

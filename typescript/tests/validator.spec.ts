@@ -20,12 +20,14 @@ describe('TCGLightningDeckValidator.supports', () => {
     'commander',
     'predh',
     'paupercommander',
+    'brawl',
+    'standardbrawl',
     'oathbreaker',
   ])('knows %p', (format) => {
     expect(TCGLightningDeckValidator.supports(format)).toBe(true);
   });
 
-  it.each(['Pauper', 'brawl', '', 'toString'])('rejects %p', (format) => {
+  it.each(['Pauper', 'duel', '', 'toString'])('rejects %p', (format) => {
     expect(TCGLightningDeckValidator.supports(format)).toBe(false);
   });
 });

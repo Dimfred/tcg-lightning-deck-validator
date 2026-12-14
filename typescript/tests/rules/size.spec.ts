@@ -124,7 +124,7 @@ describe('rules/size sideboard', () => {
     ]);
   });
 
-  it.each(['commander', 'paupercommander'] as const)(
+  it.each(['commander', 'paupercommander', 'brawl'] as const)(
     'keeps the companion outside the game in %s',
     (commander) => {
       const commanderLimits: FormatLimits = { ...limits, sideboard: { max: 0 }, commander };

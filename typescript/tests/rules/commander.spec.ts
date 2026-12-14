@@ -58,6 +58,10 @@ describe('rules/commander', () => {
   it.each([
     ['a non-legendary creature', { typeLine: 'Creature — Test' }],
     ['a legendary non-creature', { typeLine: 'Legendary Artifact' }],
+    [
+      'a planeswalker without "can be your commander"',
+      { typeLine: 'Legendary Planeswalker — Test' },
+    ],
     ['a non-legendary Vehicle', { typeLine: 'Artifact — Vehicle' }],
     [
       'a legendary Spacecraft without power / toughness',
@@ -389,5 +393,38 @@ describe('rules/commander pauper commander', () => {
         message: "Rose Tyler and The Doctor can't be commanders together",
       }),
     ]);
+  });
+});
+
+describe('rules/commander brawl', () => {
+  const brawlLimits: FormatLimits = { ...limits, commander: 'brawl' };
+  const validateBrawl = (commanders: DeckCard[]) => validate(commanders, brawlLimits);
+
+  it('warns without a commander', () => {
+    expect(validateBrawl([])).toEqual([expect.objectContaining({ message: 'No commander' })]);
+  });
+
+  it.each([
+    ['a legendary creature', legend('leader')],
+    [
+      'a planeswalker (magic.wizards.com/en/formats/brawl)',
+      card('leader', { typeLine: 'Legendary Planeswalker — Test' }),
+    ],
+  ])('accepts %s', (_, commander) => {
+    expect(validateBrawl([commander])).toEqual([]);
+  });
+
+  it('rejects a non-legendary creature', () => {
+    expect(validateBrawl([card('leader')])).toEqual([
+      expect.objectContaining({ message: 'Not a valid commander: leader' }),
+    ]);
+  });
+
+  it('accepts a partner pair', () => {
+    const partners = [
+      legend('a', { oracleText: 'Partner' }),
+      legend('b', { oracleText: 'Partner' }),
+    ];
+    expect(validateBrawl(partners)).toEqual([]);
   });
 });

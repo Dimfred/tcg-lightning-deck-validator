@@ -5,9 +5,10 @@ import { DeckValidationIssue } from '../issue';
 import { RULEBREAKERS } from '../rulebreakers';
 
 export function validate(deck: Deck, limits: FormatLimits): DeckValidationIssue[] {
-  // tournament rules keep the companion in the sideboard, Commander and PDH outside the game (CR 903.11)
+  // tournament rules keep the companion in the sideboard, Commander variants outside the game (CR 903.11)
   const isCommander = limits.commander === 'commander';
-  const outsideTheGame = isCommander || limits.commander === 'paupercommander';
+  const outsideTheGame =
+    isCommander || limits.commander === 'paupercommander' || limits.commander === 'brawl';
   const sideboardCards = outsideTheGame ? deck.sideboard : [...deck.sideboard, ...deck.companion];
   return [
     ...mainboard(deck, limits.mainboard, isCommander),

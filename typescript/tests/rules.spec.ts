@@ -132,6 +132,29 @@ describe('Rules.validate', () => {
     ]);
   });
 
+  it.each([
+    ['brawl', 100],
+    ['standardbrawl', 60],
+  ] as const)('runs %s with a planeswalker commander and %i cards', (format, size) => {
+    const legal = { legalities: { [format]: 'legal' as const } };
+    const commander = [
+      card('walker', { ...legal, typeLine: 'Legendary Planeswalker — Test', colorIdentity: ['W'] }),
+    ];
+    const mainboard = [
+      card('Sol Ring', { legalities: { commander: 'legal' }, typeLine: 'Artifact' }),
+      card('bolt', { ...legal, typeLine: 'Instant', colorIdentity: ['R'], amount: 2 }),
+      card('plains', { ...legal, typeLine: 'Basic Land — Plains', amount: size - 3 }),
+    ];
+    const issues = new Rules(deck(mainboard, [card('extra', legal)], commander)).validate(format);
+    expect(issues.map((issue) => issue.message)).toEqual([
+      'Not legal: Sol Ring',
+      `${size + 1} / ${size} cards, allows at most ${size}`,
+      '1 sideboard card, the format has no sideboard',
+      '2 / 1 copies of bolt',
+      'Outside the commander color identity: bolt',
+    ]);
+  });
+
   it('runs paupercommander, the uncommon commander only needs to be legal in Commander', () => {
     const pdhLegal = { legalities: { paupercommander: 'legal' } } as const;
     const commander = [

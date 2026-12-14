@@ -1,3 +1,4 @@
+import { cardUtils } from '../card.utils';
 import type { DeckCard, DeckCardGroup } from '../deck.types';
 import type { FormatLimits } from '../formats';
 import { DeckValidationIssue } from '../issue';
@@ -27,8 +28,11 @@ export function validate(
     extraColorMatches.some((match) => match(group.card)),
   );
   const chosen = mostCommonExtraColor(extraColorCards, identity);
+  const basicType =
+    limits.commander === 'brawl' && identity.size === 0 ? mostCommonBasicType(offColor) : null;
   return offColor
     .filter((group) => !extraColorCards.includes(group) || !isOnlyColor(group, identity, chosen))
+    .filter((group) => !isBasicOfType(group, basicType))
     .map(
       (group) =>
         new DeckValidationIssue(
@@ -61,6 +65,23 @@ function mostCommonExtraColor(groups: DeckCardGroup[], identity: Set<string>): s
   }
   const [chosen] = [...counts].sort(([, a], [, b]) => b - a)[0] ?? [null];
   return chosen;
+}
+
+// CR 903.12e: a colorless Brawl commander allows basics of one type, the player chooses the one most basics have
+function mostCommonBasicType(groups: DeckCardGroup[]): string | null {
+  const counts = new Map<string, number>();
+  for (const group of groups.filter((group) => cardUtils.isBasic(group.card))) {
+    for (const type of cardUtils.subtypes(group.card)) {
+      counts.set(type, (counts.get(type) ?? 0) + group.amount);
+    }
+  }
+  const [chosen] = [...counts].sort(([, a], [, b]) => b - a)[0] ?? [null];
+  return chosen;
+}
+
+function isBasicOfType(group: DeckCardGroup, type: string | null): boolean {
+  if (type === null || !cardUtils.isBasic(group.card)) return false;
+  return cardUtils.subtypes(group.card).includes(type);
 }
 
 function isOnlyColor(group: DeckCardGroup, identity: Set<string>, color: string | null): boolean {

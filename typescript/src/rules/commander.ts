@@ -20,8 +20,9 @@ const PAIRINGS: readonly Pairing[] = [partner, partnerWith, background, doctorsC
 const PAUPER_PAIRINGS: readonly Pairing[] = [partner, partnerWith, background];
 
 export function validate(deck: Deck, limits: FormatLimits): DeckValidationIssue[] {
-  if (limits.commander !== 'commander' && limits.commander !== 'paupercommander') return [];
-  const pauper = limits.commander === 'paupercommander';
+  const variant = limits.commander;
+  if (variant !== 'commander' && variant !== 'paupercommander' && variant !== 'brawl') return [];
+  const pauper = variant === 'paupercommander';
   if (pauper) assertPrintedRarities(deck.commander);
 
   const commanders = deck.commander.flatMap((card) => Array<DeckCard>(card.amount).fill(card));
@@ -30,8 +31,10 @@ export function validate(deck: Deck, limits: FormatLimits): DeckValidationIssue[
   }
 
   const pairings = pauper ? PAUPER_PAIRINGS : PAIRINGS;
-  return [...invalidCommanders(deck.commander, pauper), ...pairing(commanders, pairings)];
+  return [...invalidCommanders(deck.commander, variant), ...pairing(commanders, pairings)];
 }
+
+type CommanderVariant = 'commander' | 'paupercommander' | 'brawl';
 
 // the caller forgot to load the printings, validating without them would reject every commander
 function assertPrintedRarities(cards: DeckCard[]): void {
@@ -39,12 +42,12 @@ function assertPrintedRarities(cards: DeckCard[]): void {
   if (missing) throw new Error(`Pauper Commander needs printedRarities on ${missing.name}`);
 }
 
-function invalidCommanders(cards: DeckCard[], pauper: boolean): DeckValidationIssue[] {
+function invalidCommanders(cards: DeckCard[], variant: CommanderVariant): DeckValidationIssue[] {
   return cards.flatMap((card) => {
-    if (!canLead(card, pauper) && !isChosenBackground(card, cards)) {
+    if (!canLead(card, variant) && !isChosenBackground(card, cards)) {
       return [issue(`Not a valid commander: ${card.name}`, [card.id])];
     }
-    if (pauper && !card.printedRarities?.includes('uncommon')) {
+    if (variant === 'paupercommander' && !card.printedRarities?.includes('uncommon')) {
       return [issue(`Not printed at uncommon: ${card.name}`, [card.id])];
     }
     return [];
@@ -64,13 +67,15 @@ function pairing(commanders: DeckCard[], pairings: readonly Pairing[]): DeckVali
 }
 
 // 903.3: a legendary creature, Vehicle, or Spacecraft with a power / toughness box,
-// PDH (pdhhomebase.com/rules) drops legendary and asks for a nonland card
-function canLead(card: DeckCard, pauper: boolean): boolean {
+// PDH (pdhhomebase.com/rules) drops legendary and asks for a nonland card,
+// Brawl (magic.wizards.com/en/formats/brawl) adds planeswalkers
+function canLead(card: DeckCard, variant: CommanderVariant): boolean {
   if (card.oracleText?.includes('can be your commander')) return true;
   const types = cardUtils.types(card);
-  if (pauper) return !types.includes('Land') && isCreatureLike(card);
+  if (variant === 'paupercommander') return !types.includes('Land') && isCreatureLike(card);
 
   if (!types.includes('Legendary')) return false;
+  if (variant === 'brawl' && types.includes('Planeswalker')) return true;
   return isCreatureLike(card) || CREATURE_OUTSIDE_BATTLEFIELD.test(card.oracleText ?? '');
 }
 
