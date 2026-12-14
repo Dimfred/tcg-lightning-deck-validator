@@ -355,6 +355,17 @@ describe('Rules.validate, a companion in the sideboard', () => {
     ]);
   });
 
+  it('counts two printings of one Companion card once in the warning', () => {
+    const sideboard = [gyruda(), gyruda({ id: 'other printing' }), lurrus];
+    const issues = new Rules(deck(sixty, sideboard)).validate('pauper');
+    expect(issues).toEqual([
+      expect.objectContaining({
+        message: '2 Companion cards in the sideboard, the companion condition is not checked',
+        deckCardIds: ['Gyruda, Doom of Depths', 'other printing', 'Lurrus of the Dream-Den'],
+      }),
+    ]);
+  });
+
   it('takes one copy as the companion, the others stay in the sideboard', () => {
     const issues = new Rules(deck(sixty, [gyruda({ amount: 2 })])).validate('pauper');
     expect(messages(issues)).toEqual([
