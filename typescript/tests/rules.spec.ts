@@ -387,6 +387,12 @@ describe('Rules.validate, a companion in the sideboard', () => {
     expect(issues[1].deckCardIds).toEqual(['Gyruda, Doom of Depths']);
   });
 
+  it('lists a split row once in the no sideboard issue of Oathbreaker', () => {
+    const issues = new Rules(deck([], [gyruda({ amount: 2 })])).validate('oathbreaker');
+    const noSideboard = issues.find((issue) => issue.ruleId === 'sideboard-size');
+    expect(noSideboard?.deckCardIds).toEqual(['Gyruda, Doom of Depths']);
+  });
+
   it('keeps it a sideboard card when the companion section is given', () => {
     const companion = [gyruda({ id: 'other', oracleId: 'other', name: 'Other' })];
     const issues = new Rules(deck(sixty, [gyruda()], [], companion)).validate('pauper');
