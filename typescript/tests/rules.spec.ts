@@ -93,7 +93,7 @@ describe('Rules.validate', () => {
     ]);
   });
 
-  it.each(['standard', 'pioneer'] as const)(
+  it.each(['standard', 'pioneer', 'modern'] as const)(
     'runs %s with its own legality key and limits, no mainboard maximum',
     (format) => {
       const formatLegal = { legalities: { [format]: 'legal' as const } };

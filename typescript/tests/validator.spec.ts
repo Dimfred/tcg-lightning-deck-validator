@@ -4,11 +4,11 @@ import { TCGLightningDeckValidator } from '../src/validator';
 import { card, deck } from './deck.fixtures';
 
 describe('TCGLightningDeckValidator.supports', () => {
-  it.each(['pauper', 'standard', 'pioneer', 'commander'])('knows %p', (format) => {
+  it.each(['pauper', 'standard', 'pioneer', 'modern', 'commander'])('knows %p', (format) => {
     expect(TCGLightningDeckValidator.supports(format)).toBe(true);
   });
 
-  it.each(['Pauper', 'modern', '', 'toString'])('rejects %p', (format) => {
+  it.each(['Pauper', 'vintage', '', 'toString'])('rejects %p', (format) => {
     expect(TCGLightningDeckValidator.supports(format)).toBe(false);
   });
 });
