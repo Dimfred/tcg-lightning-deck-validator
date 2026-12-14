@@ -1,0 +1,44 @@
+import type { Deck, DeckCardGroup } from './deck.types';
+import { type DeckFormat, FORMATS } from './formats';
+import type { DeckValidationIssue } from './issue';
+import * as ruleCopies from './rules/copies';
+import * as ruleLegality from './rules/legality';
+import * as ruleSize from './rules/size';
+
+export class Rules {
+  private readonly groups: DeckCardGroup[];
+
+  constructor(private readonly deck: Deck) {
+    this.groups = this.groupByName();
+  }
+
+  validate(format: DeckFormat): DeckValidationIssue[] {
+    const limits = FORMATS[format];
+
+    return [
+      ...ruleLegality.validate(this.groups, format),
+      ...ruleSize.validate(this.deck, limits),
+      ...ruleCopies.validate(this.groups, limits),
+    ];
+  }
+
+  private groupByName(): DeckCardGroup[] {
+    const groups = new Map<string, DeckCardGroup>();
+    for (const card of [...this.deck.mainboard, ...this.deck.sideboard]) {
+      const group = groups.get(card.name);
+      if (!group) {
+        groups.set(card.name, {
+          name: card.name,
+          card,
+          amount: card.amount,
+          deckCardIds: [card.id],
+        });
+        continue;
+      }
+
+      group.amount += card.amount;
+      group.deckCardIds.push(card.id);
+    }
+    return [...groups.values()];
+  }
+}

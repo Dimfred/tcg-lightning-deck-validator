@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test';
-import type { DeckCard } from '../src/Deck.types';
-import { TCGLightningDeckValidator } from '../src/TCGLightningDeckValidator';
+import type { DeckCard } from '../src/deck.types';
+import { DeckValidationIssue } from '../src/issue';
+import { TCGLightningDeckValidator } from '../src/validator';
 
 const card = (
   name: string,
@@ -34,12 +35,10 @@ describe('TCGLightningDeckValidator.validate', () => {
     expect(validator.validate(deck)).toEqual([]);
   });
 
-  it('reports legality first, then the format rules', () => {
+  it('returns DeckValidationIssue instances', () => {
     const deck = { mainboard: [card('probe', 5, 'banned')], sideboard: [] };
-    expect(validator.validate(deck).map((issue) => issue.ruleId)).toEqual([
-      'legality',
-      'mainboard-size',
-      'copy-limit',
-    ]);
+    const issues = validator.validate(deck);
+    expect(issues).toHaveLength(3);
+    expect(issues.every((issue) => issue instanceof DeckValidationIssue)).toBe(true);
   });
 });

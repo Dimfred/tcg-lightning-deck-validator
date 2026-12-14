@@ -13,3 +13,10 @@ export interface Deck {
   mainboard: DeckCard[];
   sideboard: DeckCard[];
 }
+
+export interface DeckCardGroup {
+  name: string;
+  card: DeckCard;
+  amount: number;
+  deckCardIds: string[];
+}

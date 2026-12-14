@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'bun:test';
+import type { FormatLimits } from '../../src/formats';
+import * as ruleSize from '../../src/rules/size';
+import { card, deck } from '../deck.fixtures';
+
+const limits: FormatLimits = { mainboard: { min: 60 }, sideboard: { max: 15 }, copies: 4 };
+
+describe('rules/size mainboard', () => {
+  it('warns below the minimum', () => {
+    expect(ruleSize.validate(deck([card('bolt', { amount: 59 })]), limits)).toEqual([
+      expect.objectContaining({ ruleId: 'mainboard-size', severity: 'warning' }),
+    ]);
+  });
+
+  it.each([60, 250])('passes %i cards without a maximum', (amount) => {
+    expect(ruleSize.validate(deck([card('bolt', { amount })]), limits)).toEqual([]);
+  });
+
+  it('errors above the maximum', () => {
+    const capped = { ...limits, mainboard: { min: 60, max: 60 } };
+    expect(ruleSize.validate(deck([card('bolt', { amount: 61 })]), capped)).toEqual([
+      expect.objectContaining({ ruleId: 'mainboard-size', severity: 'error' }),
+    ]);
+  });
+
+  it('ignores the sideboard', () => {
+    const result = ruleSize.validate(
+      deck([card('bolt', { amount: 58 })], [card('bolt', { amount: 2 })]),
+      limits,
+    );
+    expect(result.map((issue) => issue.ruleId)).toEqual(['mainboard-size']);
+  });
+});
+
+describe('rules/size sideboard', () => {
+  it('passes at the maximum, mainboard not counted', () => {
+    const result = ruleSize.validate(
+      deck([card('bolt', { amount: 60 })], [card('bolt', { amount: 15 })]),
+      limits,
+    );
+    expect(result).toEqual([]);
+  });
+
+  it('errors above the maximum', () => {
+    const result = ruleSize.validate(
+      deck([card('bolt', { amount: 60 })], [card('bolt', { amount: 16 })]),
+      limits,
+    );
+    expect(result).toEqual([
+      expect.objectContaining({ ruleId: 'sideboard-size', severity: 'error' }),
+    ]);
+  });
+
+  it('skips formats without a sideboard limit', () => {
+    const result = ruleSize.validate(
+      deck([card('bolt', { amount: 60 })], [card('bolt', { amount: 99 })]),
+      { mainboard: { min: 60 }, copies: 4 },
+    );
+    expect(result).toEqual([]);
+  });
+});

@@ -1,8 +1,8 @@
-export type { Deck, DeckCard, DeckCardLegality } from './Deck.types';
-export type { DeckFormat } from './DeckFormats.constants';
-export type {
+export type { Deck, DeckCard, DeckCardLegality } from './deck.types';
+export type { DeckFormat } from './formats';
+export {
   DeckValidationIssue,
-  DeckValidationRuleId,
-  DeckValidationSeverity,
-} from './DeckValidation.types';
-export { TCGLightningDeckValidator } from './TCGLightningDeckValidator';
+  type DeckValidationRuleId,
+  type DeckValidationSeverity,
+} from './issue';
+export { TCGLightningDeckValidator } from './validator';

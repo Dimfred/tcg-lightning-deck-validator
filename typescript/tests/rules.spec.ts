@@ -1,0 +1,41 @@
+import { describe, expect, it } from 'bun:test';
+import { Rules } from '../src/rules';
+import { card, deck } from './deck.fixtures';
+
+const legal = { legalities: { pauper: 'legal' } } as const;
+
+describe('Rules.validate', () => {
+  it('groups printings across mainboard and sideboard before counting copies', () => {
+    const mainboard = [card('bolt', { ...legal, id: 'bolt-a', amount: 60 })];
+    const sideboard = [card('bolt', { ...legal, id: 'bolt-b', amount: 2 })];
+    expect(new Rules(deck(mainboard, sideboard)).validate('pauper')).toEqual([
+      expect.objectContaining({
+        ruleId: 'copy-limit',
+        message: '62 / 4 copies of bolt',
+        deckCardIds: ['bolt-a', 'bolt-b'],
+      }),
+    ]);
+  });
+
+  it('reports one legality issue per name with every printing', () => {
+    const banned = { legalities: { pauper: 'banned' } } as const;
+    const mainboard = [
+      card('probe', { ...banned, id: 'probe-a' }),
+      card('mountain', { ...legal, typeLine: 'Basic Land — Mountain', amount: 59 }),
+    ];
+    const sideboard = [card('probe', { ...banned, id: 'probe-b' })];
+    expect(new Rules(deck(mainboard, sideboard)).validate('pauper')).toEqual([
+      expect.objectContaining({ ruleId: 'legality', deckCardIds: ['probe-a', 'probe-b'] }),
+    ]);
+  });
+
+  it('runs legality, size, then copies', () => {
+    const banned = { legalities: { pauper: 'banned' } } as const;
+    const result = new Rules(deck([card('probe', { ...banned, amount: 5 })])).validate('pauper');
+    expect(result.map((issue) => issue.ruleId)).toEqual([
+      'legality',
+      'mainboard-size',
+      'copy-limit',
+    ]);
+  });
+});
