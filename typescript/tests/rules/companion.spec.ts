@@ -112,7 +112,13 @@ describe('rules/companion', () => {
     });
   });
 
-  it('errors on more than one companion', () => {
+  it('errors on two companions', () => {
+    expect(validate([companion('lurrus'), companion('jegantha')])).toEqual([
+      expect.objectContaining({ message: '2 companions, allows at most 1' }),
+    ]);
+  });
+
+  it('errors on more than one companion, counting the amount of a row', () => {
     expect(validate([companion('lurrus'), companion('jegantha', { amount: 2 })])).toEqual([
       expect.objectContaining({
         ruleId: 'companion',
