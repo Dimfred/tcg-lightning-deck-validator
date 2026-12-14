@@ -106,6 +106,30 @@ describe('Rules.validate', () => {
     ]);
   });
 
+  it('runs predh with the commander rules and its own legality key', () => {
+    const predhLegal = { legalities: { predh: 'legal' } } as const;
+    const commander = [
+      card('leader', {
+        ...predhLegal,
+        typeLine: 'Legendary Creature — Human',
+        colorIdentity: ['W'],
+      }),
+    ];
+    const mainboard = [
+      card('Sol Ring', { legalities: { commander: 'legal' }, typeLine: 'Artifact' }),
+      card('bolt', { ...predhLegal, typeLine: 'Instant', colorIdentity: ['R'] }),
+      card('plains', { ...predhLegal, typeLine: 'Basic Land — Plains', amount: 97 }),
+    ];
+    const issues = new Rules(deck(mainboard, [card('extra', predhLegal)], commander)).validate(
+      'predh',
+    );
+    expect(issues.map((issue) => issue.message)).toEqual([
+      'Not legal: Sol Ring',
+      '1 sideboard card, the format has no sideboard',
+      'Outside the commander color identity: bolt',
+    ]);
+  });
+
   it('runs oathbreaker, the identity from the oathbreaker only, the signature spell checked once', () => {
     const oathbreakerLegal = { legalities: { oathbreaker: 'legal' } } as const;
     const commander = [

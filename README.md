@@ -28,6 +28,7 @@ Magic: The Gathering deck validation rules, used by the [TCG Lightning](https://
 | Premodern | `premodern` | legality, at least 60 mainboard cards, at most 15 sideboard cards, at most 4 copies, companion       |
 | Old School | `oldschool` | legality, at least 60 mainboard cards, at most 15 sideboard cards, at most 4 copies (1 of a restricted card), companion |
 | Commander | `commander` | legality, exactly 100 cards incl. commanders, no sideboard, 1 copy, commander, color identity, companion |
+| Pre-DH    | `predh`     | Commander's rules, cards printed up to New Phyrexia (Scryfall's `predh` legality) |
 | Oathbreaker | `oathbreaker` | legality, exactly 60 cards incl. oathbreakers and signature spells, no sideboard (a companion counts as a sideboard card), 1 copy, oathbreaker, signature spell, color identity |
 
 

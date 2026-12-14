@@ -27,6 +27,13 @@ export const FORMATS = {
     commander: 'commander',
     bannedAsCompanion: ['Lutri, the Spellchaser'],
   },
+  // Commander rules, cards up to New Phyrexia, the pool comes from Scryfall's legality
+  predh: {
+    mainboard: { min: 100, max: 100 },
+    sideboard: { max: 0 },
+    copies: 1,
+    commander: 'commander',
+  },
   oathbreaker: {
     mainboard: { min: 60, max: 60 },
     sideboard: { max: 0 },
