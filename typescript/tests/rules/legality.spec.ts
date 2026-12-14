@@ -27,24 +27,38 @@ describe('rules/legality', () => {
     expect(ruleLegality.validate([group('bolt')], 'pauper')).toHaveLength(1);
   });
 
-  describe('banned only', () => {
-    const bannedOnly = new Set(['leader']);
+  describe('rarity exempt', () => {
+    const rarityExempt = new Set(['leader']);
 
-    it('skips a not legal card', () => {
-      const groups = [group('leader', { legalities: { paupercommander: 'not_legal' } })];
-      expect(ruleLegality.validate(groups, 'paupercommander', bannedOnly)).toEqual([]);
+    it('skips a not legal card that Vintage allows', () => {
+      const legalities = { paupercommander: 'not_legal', vintage: 'legal' } as const;
+      const groups = [group('leader', { legalities })];
+      expect(ruleLegality.validate(groups, 'paupercommander', rarityExempt)).toEqual([]);
     });
 
-    it('flags a banned card', () => {
-      const groups = [group('leader', { legalities: { paupercommander: 'banned' } })];
-      expect(ruleLegality.validate(groups, 'paupercommander', bannedOnly)).toEqual([
+    it('flags a card banned in the format, Vintage allowing it', () => {
+      const legalities = { paupercommander: 'banned', vintage: 'legal' } as const;
+      const groups = [group('leader', { legalities })];
+      expect(ruleLegality.validate(groups, 'paupercommander', rarityExempt)).toEqual([
         expect.objectContaining({ message: 'Banned: leader' }),
       ]);
     });
 
+    it.each([
+      ['an ante card (Tempest Efreet)', 'banned', 'Banned: leader'],
+      ['an acorn card (Angelic Harold)', 'not_legal', 'Not legal: leader'],
+    ] as const)('flags %s, Vintage decides', (_, vintage, message) => {
+      const legalities = { paupercommander: 'not_legal', vintage } as const;
+      const groups = [group('leader', { legalities })];
+      expect(ruleLegality.validate(groups, 'paupercommander', rarityExempt)).toEqual([
+        expect.objectContaining({ message }),
+      ]);
+    });
+
     it('still flags other not legal cards', () => {
-      const groups = [group('bolt', { legalities: { paupercommander: 'not_legal' } })];
-      expect(ruleLegality.validate(groups, 'paupercommander', bannedOnly)).toHaveLength(1);
+      const legalities = { paupercommander: 'not_legal', vintage: 'legal' } as const;
+      const groups = [group('bolt', { legalities })];
+      expect(ruleLegality.validate(groups, 'paupercommander', rarityExempt)).toHaveLength(1);
     });
   });
 });

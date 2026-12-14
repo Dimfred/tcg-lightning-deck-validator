@@ -19,14 +19,14 @@ export class Rules {
   validate(format: DeckFormat): DeckValidationIssue[] {
     const limits: FormatLimits = FORMATS[format];
     // the commander rule checks the PDH commander's rarity
-    const bannedOnly = new Set(
+    const rarityExempt = new Set(
       limits.commander === 'paupercommander'
         ? this.deck.commander.map((card) => card.oracleId)
         : [],
     );
 
     return [
-      ...ruleLegality.validate(this.groups, format, bannedOnly),
+      ...ruleLegality.validate(this.groups, format, rarityExempt),
       ...ruleSize.validate(this.deck, limits),
       ...ruleCopies.validate(this.groups, limits, format),
       ...ruleCommander.validate(this.deck, limits),

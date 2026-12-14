@@ -130,11 +130,11 @@ describe('Rules.validate', () => {
     ]);
   });
 
-  it('runs paupercommander, the uncommon commander only needs to be unbanned', () => {
+  it('runs paupercommander, the uncommon commander only needs to be legal in Vintage', () => {
     const pdhLegal = { legalities: { paupercommander: 'legal' } } as const;
     const commander = [
       card('leader', {
-        legalities: { paupercommander: 'not_legal' },
+        legalities: { paupercommander: 'not_legal', vintage: 'legal' },
         printedRarities: ['uncommon'],
         colorIdentity: ['W'],
       }),

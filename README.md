@@ -29,7 +29,7 @@ Magic: The Gathering deck validation rules, used by the [TCG Lightning](https://
 | Old School | `oldschool` | legality, at least 60 mainboard cards, at most 15 sideboard cards, at most 4 copies (1 of a restricted card), companion |
 | Commander | `commander` | legality, exactly 100 cards incl. commanders, no sideboard, 1 copy, commander, color identity, companion |
 | Pre-DH    | `predh`     | Commander's rules, cards printed up to New Phyrexia (Scryfall's `predh` legality) |
-| Pauper Commander | `paupercommander` | legality (commanders: banned only), exactly 100 cards incl. commanders, no sideboard, 1 copy, uncommon commander, color identity, companion (needs `printedRarities`) |
+| Pauper Commander | `paupercommander` | legality (commanders: see `legality`), exactly 100 cards incl. commanders, no sideboard, 1 copy, uncommon commander (needs `printedRarities` on the commander section), color identity, companion |
 | Oathbreaker | `oathbreaker` | legality, exactly 60 cards incl. oathbreakers and signature spells, no sideboard (a companion counts as a sideboard card), 1 copy, oathbreaker, signature spell, color identity |
 
 
@@ -40,7 +40,7 @@ Format ids are the [Scryfall legality keys](https://scryfall.com/docs/api/cards)
 
 | Rule id          | Severity | Checks                                                                 |
 |------------------|----------|------------------------------------------------------------------------|
-| `legality`       | error    | every card is `legal` or `restricted` in the format, a missing entry counts as not legal; Pauper Commander's commanders only fail when `banned` (Scryfall marks uncommon creatures `not_legal`) |
+| `legality`       | error    | every card is `legal` or `restricted` in the format, a missing entry counts as not legal; a Pauper Commander commander that is `not_legal` (Scryfall's answer for uncommon creatures) falls back to its Vintage legality, which still bans ante, Conspiracy and removed cards and rejects Un cards |
 | `mainboard-size` | warning  | below the minimum (an unfinished deck)                                 |
 | `mainboard-size` | error    | above the maximum, for formats that have one                           |
 | `sideboard-size` | error    | above the maximum, every sideboard card (companion included outside Commander) when the format has no sideboard |

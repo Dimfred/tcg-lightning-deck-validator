@@ -2,16 +2,19 @@ import type { DeckCardGroup } from '../deck.types';
 import type { DeckFormat } from '../formats';
 import { DeckValidationIssue } from '../issue';
 
-// bannedOnly: cards whose legality another rule decides, Scryfall marks PDH's uncommon commanders not_legal
+// rarityExempt: cards whose rarity another rule checks, Scryfall marks PDH's uncommon commanders
+// not_legal; Vintage still bans the ante, Conspiracy and removed cards and rejects Un cards
 export function validate(
   groups: DeckCardGroup[],
   format: DeckFormat,
-  bannedOnly: ReadonlySet<string> = new Set(),
+  rarityExempt: ReadonlySet<string> = new Set(),
 ): DeckValidationIssue[] {
   return groups.flatMap((group) => {
-    const status = group.card.legalities[format] ?? 'not_legal';
+    const { legalities, oracleId } = group.card;
+    const own = legalities[format] ?? 'not_legal';
+    const exempt = own === 'not_legal' && rarityExempt.has(oracleId);
+    const status = exempt ? (legalities.vintage ?? 'not_legal') : own;
     if (status === 'legal' || status === 'restricted') return [];
-    if (status !== 'banned' && bannedOnly.has(group.card.oracleId)) return [];
 
     const message = `${status === 'banned' ? 'Banned' : 'Not legal'}: ${group.name}`;
     return [new DeckValidationIssue('legality', 'error', message, group.deckCardIds)];
