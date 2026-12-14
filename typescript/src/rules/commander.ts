@@ -26,7 +26,14 @@ const CHOOSE_A_BACKGROUND_LINE = /^Choose a Background(?: \(|$)/m;
 const background: Pairing = (first, second) =>
   CHOOSE_A_BACKGROUND_LINE.test(first.oracleText ?? '') && isBackground(second);
 
-const PAIRINGS: readonly Pairing[] = [partner, partnerWith, background];
+const DOCTORS_COMPANION_LINE = /^Doctor's companion(?: \(|$)/m;
+
+// 702.124m: the Doctor has to be a legendary Time Lord Doctor without other creature types
+const doctorsCompanion: Pairing = (first, second) =>
+  DOCTORS_COMPANION_LINE.test(first.oracleText ?? '') &&
+  /^Legendary Creature — Time Lord Doctor$/.test(frontFace(second));
+
+const PAIRINGS: readonly Pairing[] = [partner, partnerWith, background, doctorsCompanion];
 
 export function validate(deck: Deck, limits: FormatLimits): DeckValidationIssue[] {
   if (!limits.commander) return [];

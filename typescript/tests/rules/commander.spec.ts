@@ -164,6 +164,31 @@ describe('rules/commander', () => {
     });
   });
 
+  describe("doctor's companion", () => {
+    const companion = legend('Rose Tyler', {
+      typeLine: 'Legendary Creature — Human',
+      oracleText:
+        "Test ability.\nDoctor's companion (You can have two commanders if the other is the Doctor.)",
+    });
+    const timeLord = (name: string, subtypes: string) =>
+      legend(name, { typeLine: `Legendary Creature — ${subtypes}` });
+
+    it('pairs a companion with a Time Lord Doctor', () => {
+      expect(validate([companion, timeLord('The Tenth Doctor', 'Time Lord Doctor')])).toEqual([]);
+    });
+
+    it.each([
+      ['a Time Lord without Doctor', 'Time Lord Rogue'],
+      ['a Doctor that is no Time Lord', 'Human Doctor'],
+    ])('rejects a companion with %s', (_, subtypes) => {
+      expect(validate([companion, timeLord('other', subtypes)])).toHaveLength(1);
+    });
+
+    it('rejects two companions', () => {
+      expect(validate([companion, { ...companion, id: 'other', name: 'Other' }])).toHaveLength(1);
+    });
+  });
+
   it('counts the amount of a commander row', () => {
     expect(validate([legend('a', { amount: 2 })])).toEqual([
       expect.objectContaining({ message: "a and a can't be commanders together" }),
