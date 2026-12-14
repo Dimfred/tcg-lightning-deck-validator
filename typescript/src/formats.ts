@@ -20,6 +20,12 @@ export const FORMATS = {
     commander: 'commander',
     bannedAsCompanion: ['Lutri, the Spellchaser'],
   },
+  oathbreaker: {
+    mainboard: { min: 60, max: 60 },
+    sideboard: { max: 0 },
+    copies: 1,
+    commander: 'oathbreaker',
+  },
 } as const satisfies Record<string, FormatLimits>;
 
 export type DeckFormat = keyof typeof FORMATS;

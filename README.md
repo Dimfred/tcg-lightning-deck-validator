@@ -22,6 +22,7 @@ Magic: The Gathering deck validation rules, used by the TCG Lightning apps.
 | Legacy    | `legacy`    | legality, at least 60 mainboard cards, at most 15 sideboard cards, at most 4 copies, companion       |
 | Vintage   | `vintage`   | legality, at least 60 mainboard cards, at most 15 sideboard cards, at most 4 copies (1 of a restricted card), companion |
 | Commander | `commander` | legality, exactly 100 cards incl. commanders, no sideboard, 1 copy, commander, color identity, companion |
+| Oathbreaker | `oathbreaker` | legality, exactly 60 cards incl. oathbreakers and signature spells, no sideboard, 1 copy, oathbreaker, signature spell, color identity |
 
 
 Format ids are the [Scryfall legality keys](https://scryfall.com/docs/api/cards) (`legalities.pauper`), so a card's Scryfall `legalities` can be passed through as is.
@@ -38,7 +39,9 @@ Format ids are the [Scryfall legality keys](https://scryfall.com/docs/api/cards)
 | `copy-limit`     | error    | copies per card (`oracleId`), commander, mainboard, sideboard and companion summed |
 | `commander`      | warning  | no commander                                                           |
 | `commander`      | error    | not a legendary creature (also outside the battlefield, Grist), Vehicle or Spacecraft with power / toughness (front face), a Background next to its chooser or "can be your commander", more than two, two that don't pair |
-| `color-identity` | error    | a card outside the combined color identity of the commanders, skipped without a commander |
+| `commander`      | warning  | Oathbreaker: no oathbreaker, fewer signature spells than oathbreakers |
+| `commander`      | error    | Oathbreaker: a card in the commander section that is neither a planeswalker (front face) nor an instant / sorcery, more than two oathbreakers, two without Partner / Partner with, more signature spells than oathbreakers, a signature spell outside every oathbreaker's own color identity, two spells that need the same oathbreaker |
+| `color-identity` | error    | a card outside the combined color identity of the commanders (Oathbreaker: of the oathbreakers, signature spells left to the `commander` rule), skipped without a commander |
 | `companion`      | error    | more than one companion, a card without Companion in the companion section, a companion banned as companion (Lutri in Commander), a starting deck (commander + mainboard) that breaks the companion condition |
 
 Rulebreaker commanders (Seluma, Maular, The Everforger, Grizzlegom, Valko Indorian, The Unluckiest Planeswalker, Tolabow, Whtz) apply their deck construction exceptions. They are listed by name, a new Rulebreaker needs an entry. Tolabow's extra spell color is taken to be the one most of those spells need.

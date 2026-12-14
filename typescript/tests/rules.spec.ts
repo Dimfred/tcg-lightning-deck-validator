@@ -93,6 +93,31 @@ describe('Rules.validate', () => {
     ]);
   });
 
+  it('runs oathbreaker, the identity from the oathbreaker only, the signature spell checked once', () => {
+    const oathbreakerLegal = { legalities: { oathbreaker: 'legal' } } as const;
+    const commander = [
+      card('Chandra', {
+        ...oathbreakerLegal,
+        typeLine: 'Legendary Planeswalker — Chandra',
+        colorIdentity: ['R'],
+      }),
+      card('counterspell', { ...oathbreakerLegal, typeLine: 'Instant', colorIdentity: ['U'] }),
+    ];
+    const mainboard = [
+      card('Sol Ring', { ...oathbreakerLegal, typeLine: 'Artifact', amount: 2 }),
+      card('bolt', { ...oathbreakerLegal, typeLine: 'Instant', colorIdentity: ['R'] }),
+      card('brainstorm', { ...oathbreakerLegal, typeLine: 'Instant', colorIdentity: ['U'] }),
+      card('mountain', { ...oathbreakerLegal, typeLine: 'Basic Land — Mountain', amount: 55 }),
+    ];
+    const issues = new Rules(deck(mainboard, [], commander)).validate('oathbreaker');
+    expect(issues.map((issue) => issue.message)).toEqual([
+      '61 / 60 cards, allows at most 60',
+      '2 / 1 copies of Sol Ring',
+      'Signature spell outside the oathbreaker color identity: counterspell',
+      'Outside the commander color identity: brainstorm',
+    ]);
+  });
+
   it.each(['standard', 'pioneer', 'modern', 'legacy', 'vintage'] as const)(
     'runs %s with its own legality key and limits, no mainboard maximum',
     (format) => {
