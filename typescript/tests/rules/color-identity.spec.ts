@@ -85,6 +85,11 @@ describe('rules/color-identity', () => {
       ],
       [
         'Valko Indorian',
+        'Valiant Changeling',
+        'This spell costs {1} less to cast for each creature type among creatures you control.\nChangeling (This card is every creature type.)\nDouble strike',
+      ],
+      [
+        'Valko Indorian',
         'Mistform Ultimus',
         "Mistform Ultimus is every creature type (even if this card isn't on the battlefield).",
       ],
