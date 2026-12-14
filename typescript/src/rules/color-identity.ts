@@ -55,7 +55,7 @@ function mostCommonExtraColor(groups: DeckCardGroup[], identity: Set<string>): s
   for (const group of groups) {
     const colors = extraColors(group, identity);
     if (colors.length !== 1) continue;
-    counts.set(colors[0], (counts.get(colors[0]) ?? 0) + 1);
+    counts.set(colors[0], (counts.get(colors[0]) ?? 0) + group.amount);
   }
   const [chosen] = [...counts].sort(([, a], [, b]) => b - a)[0] ?? [null];
   return chosen;

@@ -183,6 +183,15 @@ describe('rules/color-identity', () => {
         expect(flagged(groups)).toEqual(['shinobi', 'thief', 'drown']);
       });
 
+      it('chooses the color most cards need, counting the amount of a row', () => {
+        const groups = [
+          group('island', { typeLine: 'Basic Land — Island', colorIdentity: ['U'], amount: 30 }),
+          group('llanowar', { colorIdentity: ['G'] }),
+          group('mystic', { colorIdentity: ['G'] }),
+        ];
+        expect(flagged(groups)).toEqual(['llanowar', 'mystic']);
+      });
+
       it('adds the chosen color to the identity of the partner', () => {
         const partner = card('partner', { colorIdentity: ['U'] });
         const groups = [group('kicker', { colorIdentity: ['U', 'G'] })];
