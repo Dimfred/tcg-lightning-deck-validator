@@ -6,17 +6,27 @@ import { RULEBREAKERS } from '../rulebreakers';
 
 export function validate(deck: Deck, limits: FormatLimits): DeckValidationIssue[] {
   // tournament rules keep the companion in the sideboard, Commander outside the game (CR 903.11)
-  const sideboardCards = limits.commander ? deck.sideboard : [...deck.sideboard, ...deck.companion];
-  return [...mainboard(deck, limits.mainboard), ...sideboard(sideboardCards, limits.sideboard)];
+  const isCommander = limits.commander === 'commander';
+  const sideboardCards = isCommander ? deck.sideboard : [...deck.sideboard, ...deck.companion];
+  return [
+    ...mainboard(deck, limits.mainboard, isCommander),
+    ...sideboard(sideboardCards, limits.sideboard),
+  ];
 }
 
-function mainboard(deck: Deck, limit: FormatLimits['mainboard']): DeckValidationIssue[] {
+// Rulebreakers are commanders, Oathbreaker has none
+function mainboard(
+  deck: Deck,
+  limit: FormatLimits['mainboard'],
+  isCommander: boolean,
+): DeckValidationIssue[] {
   const count = cardUtils.count([...deck.commander, ...deck.mainboard]);
   if (count < limit.min) {
     const message = `${count} / ${limit.min} cards, needs at least ${limit.min}`;
     return [new DeckValidationIssue('mainboard-size', 'warning', message)];
   }
-  const noMax = deck.commander.some((card) => RULEBREAKERS[card.name]?.noMaxDeckSize);
+  const noMax =
+    isCommander && deck.commander.some((card) => RULEBREAKERS[card.name]?.noMaxDeckSize);
   if (limit.max !== undefined && !noMax && count > limit.max) {
     const message = `${count} / ${limit.max} cards, allows at most ${limit.max}`;
     return [new DeckValidationIssue('mainboard-size', 'error', message)];

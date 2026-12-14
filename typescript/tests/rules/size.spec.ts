@@ -66,6 +66,18 @@ describe('rules/size mainboard', () => {
       const result = ruleSize.validate(deck([card('bolt', { amount: 98 })], [], whtz), capped);
       expect(result).toEqual([expect.objectContaining({ severity: 'warning' })]);
     });
+
+    it('keeps the maximum in oathbreaker, where Whtz is no oathbreaker', () => {
+      const oathbreaker: FormatLimits = {
+        ...limits,
+        mainboard: { min: 60, max: 60 },
+        commander: 'oathbreaker',
+      };
+      const result = ruleSize.validate(deck([card('bolt', { amount: 82 })], [], whtz), oathbreaker);
+      expect(result).toEqual([
+        expect.objectContaining({ message: '83 / 60 cards, allows at most 60' }),
+      ]);
+    });
   });
 });
 
@@ -123,6 +135,21 @@ describe('rules/size sideboard', () => {
       commanderLimits,
     );
     expect(result).toEqual([]);
+  });
+
+  it('counts the companion as a sideboard card in oathbreaker, which has none', () => {
+    const oathbreakerLimits: FormatLimits = {
+      ...limits,
+      sideboard: { max: 0 },
+      commander: 'oathbreaker',
+    };
+    const result = ruleSize.validate(
+      deck([card('bolt', { amount: 60 })], [], [], [card('lurrus')]),
+      oathbreakerLimits,
+    );
+    expect(result).toEqual([
+      expect.objectContaining({ message: '1 sideboard card, the format has no sideboard' }),
+    ]);
   });
 
   it('skips formats without a sideboard limit', () => {

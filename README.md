@@ -22,7 +22,7 @@ Magic: The Gathering deck validation rules, used by the [TCG Lightning](https://
 | Legacy    | `legacy`    | legality, at least 60 mainboard cards, at most 15 sideboard cards, at most 4 copies, companion       |
 | Vintage   | `vintage`   | legality, at least 60 mainboard cards, at most 15 sideboard cards, at most 4 copies (1 of a restricted card), companion |
 | Commander | `commander` | legality, exactly 100 cards incl. commanders, no sideboard, 1 copy, commander, color identity, companion |
-| Oathbreaker | `oathbreaker` | legality, exactly 60 cards incl. oathbreakers and signature spells, no sideboard, 1 copy, oathbreaker, signature spell, color identity |
+| Oathbreaker | `oathbreaker` | legality, exactly 60 cards incl. oathbreakers and signature spells, no sideboard (a companion counts as a sideboard card), 1 copy, oathbreaker, signature spell, color identity |
 
 
 Format ids are the [Scryfall legality keys](https://scryfall.com/docs/api/cards) (`legalities.pauper`), so a card's Scryfall `legalities` can be passed through as is.
@@ -97,7 +97,7 @@ if (TCGLightningDeckValidator.supports('pauper')) {
 - `power` is the Scryfall string of the front face, `null` when the card has no power / toughness box.
 - `colorIdentity` uses the Scryfall letters (`W`, `U`, `B`, `R`, `G`).
 - `oracleText` of a multi-face card is the `oracle_text` of its `card_faces` joined by a newline (Scryfall leaves the top level one empty).
-- `companion` counts toward the sideboard size, except in Commander where it stays outside the game. Copies and legality check it in every format, color identity in Commander.
+- `companion` counts toward the sideboard size, except in Commander where it stays outside the game. Copies and legality check it in every format, color identity in Commander and Oathbreaker. Rulebreakers apply in Commander only.
 - `manaCost` is the Scryfall `mana_cost`, `null` without one.
 - Multi-face cards: split cards (`layout: split`) pass `typeLine` and `manaCost` as Scryfall gives them (`Instant // Sorcery`, `{1}{R} // {1}{U}`), both halves count (CR 709.4). Every other layout (adventure, transform, modal DFC, flip, reversible) passes only its front face's (`card_faces[0]`).
 - Reversible cards (`layout: reversible_card`, `Okaun, Eye of Chaos // Okaun, Eye of Chaos`) have an empty top level on Scryfall: pass `oracleId` (`oracle_id`), `name`, `manaValue` (`cmc`), `power` from `card_faces[0]` too, otherwise "Partner with Okaun, Eye of Chaos" doesn't find its pair.
