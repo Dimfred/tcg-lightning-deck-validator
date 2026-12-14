@@ -11,6 +11,12 @@ describe('TCGLightningDeckValidator.supports', () => {
     'modern',
     'legacy',
     'vintage',
+    'future',
+    'historic',
+    'alchemy',
+    'penny',
+    'premodern',
+    'oldschool',
     'commander',
     'oathbreaker',
   ])('knows %p', (format) => {

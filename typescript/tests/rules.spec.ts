@@ -3,6 +3,19 @@ import { Rules } from '../src/rules';
 import { card, deck } from './deck.fixtures';
 
 const legal = { legalities: { pauper: 'legal' } } as const;
+const SIXTY_CARD_FORMATS = [
+  'standard',
+  'pioneer',
+  'modern',
+  'legacy',
+  'vintage',
+  'future',
+  'historic',
+  'alchemy',
+  'penny',
+  'premodern',
+  'oldschool',
+] as const;
 
 describe('Rules.validate', () => {
   it('groups printings across mainboard and sideboard before counting copies', () => {
@@ -118,7 +131,7 @@ describe('Rules.validate', () => {
     ]);
   });
 
-  it.each(['standard', 'pioneer', 'modern', 'legacy', 'vintage'] as const)(
+  it.each(SIXTY_CARD_FORMATS)(
     'runs %s with its own legality key and limits, no mainboard maximum',
     (format) => {
       const formatLegal = { legalities: { [format]: 'legal' as const } };
@@ -137,7 +150,7 @@ describe('Rules.validate', () => {
     },
   );
 
-  it.each(['standard', 'pioneer', 'modern', 'legacy', 'vintage'] as const)(
+  it.each(SIXTY_CARD_FORMATS)(
     'warns below 60 mainboard cards in %s and has no maximum',
     (format) => {
       const mountains = (amount: number) => [
@@ -150,21 +163,24 @@ describe('Rules.validate', () => {
     },
   );
 
-  it('counts a vintage restricted card across mainboard and sideboard', () => {
-    const vintageLegal = { legalities: { vintage: 'legal' } } as const;
-    const restricted = { legalities: { vintage: 'restricted' } } as const;
-    const mainboard = [
-      card('Sol Ring', { ...restricted, id: 'ring-a' }),
-      card('mountain', { ...vintageLegal, typeLine: 'Basic Land — Mountain', amount: 59 }),
-    ];
-    const sideboard = [card('Sol Ring', { ...restricted, id: 'ring-b' })];
-    expect(new Rules(deck(mainboard, sideboard)).validate('vintage')).toEqual([
-      expect.objectContaining({
-        message: '2 / 1 copies of Sol Ring',
-        deckCardIds: ['ring-a', 'ring-b'],
-      }),
-    ]);
-  });
+  it.each(['vintage', 'oldschool'] as const)(
+    'counts a %s restricted card across mainboard and sideboard',
+    (format) => {
+      const formatLegal = { legalities: { [format]: 'legal' as const } };
+      const restricted = { legalities: { [format]: 'restricted' as const } };
+      const mainboard = [
+        card('Sol Ring', { ...restricted, id: 'ring-a' }),
+        card('mountain', { ...formatLegal, typeLine: 'Basic Land — Mountain', amount: 59 }),
+      ];
+      const sideboard = [card('Sol Ring', { ...restricted, id: 'ring-b' })];
+      expect(new Rules(deck(mainboard, sideboard)).validate(format)).toEqual([
+        expect.objectContaining({
+          message: '2 / 1 copies of Sol Ring',
+          deckCardIds: ['ring-a', 'ring-b'],
+        }),
+      ]);
+    },
+  );
 
   it('reads the restriction of the validated format (Monastery Mentor, restricted only in vintage)', () => {
     const legalities = { modern: 'legal', vintage: 'restricted' } as const;

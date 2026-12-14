@@ -13,6 +13,13 @@ export const FORMATS = {
   modern: { mainboard: { min: 60 }, sideboard: { max: 15 }, copies: 4 },
   legacy: { mainboard: { min: 60 }, sideboard: { max: 15 }, copies: 4 },
   vintage: { mainboard: { min: 60 }, sideboard: { max: 15 }, copies: 4 },
+  future: { mainboard: { min: 60 }, sideboard: { max: 15 }, copies: 4 },
+  // Arena allows 7 sideboard cards in best of one, decks don't know their match type
+  historic: { mainboard: { min: 60 }, sideboard: { max: 15 }, copies: 4 },
+  alchemy: { mainboard: { min: 60 }, sideboard: { max: 15 }, copies: 4 },
+  penny: { mainboard: { min: 60 }, sideboard: { max: 15 }, copies: 4 },
+  premodern: { mainboard: { min: 60 }, sideboard: { max: 15 }, copies: 4 },
+  oldschool: { mainboard: { min: 60 }, sideboard: { max: 15 }, copies: 4 },
   commander: {
     mainboard: { min: 100, max: 100 },
     sideboard: { max: 0 },
