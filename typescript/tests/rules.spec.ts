@@ -63,6 +63,36 @@ describe('Rules.validate', () => {
     ]);
   });
 
+  it('runs every commander rule with the commander format limits', () => {
+    const commanderLegal = { legalities: { commander: 'legal' } } as const;
+    const legend = {
+      ...commanderLegal,
+      typeLine: 'Legendary Creature — Human',
+      colorIdentity: ['W'],
+    };
+    const commander = [card('leader', legend), card('buddy', legend)];
+    const mainboard = [
+      card('Sol Ring', { ...commanderLegal, typeLine: 'Artifact', amount: 2 }),
+      card('bolt', { ...commanderLegal, typeLine: 'Instant', colorIdentity: ['R'] }),
+      card('plains', { ...commanderLegal, typeLine: 'Basic Land — Plains', amount: 96 }),
+    ];
+    const sideboard = [card('extra', commanderLegal)];
+    const lutri = card('Lutri, the Spellchaser', {
+      ...commanderLegal,
+      oracleText: 'Companion — Each nonland card in your starting deck has a different name.',
+    });
+    const issues = new Rules(deck(mainboard, sideboard, commander, [lutri])).validate('commander');
+    expect(issues.map((issue) => issue.message)).toEqual([
+      '101 / 100 cards, allows at most 100',
+      '1 sideboard card, the format has no sideboard',
+      '2 / 1 copies of Sol Ring',
+      "leader and buddy can't be commanders together",
+      'Outside the commander color identity: bolt',
+      'Banned as companion: Lutri, the Spellchaser',
+      '2 cards break the companion condition of Lutri, the Spellchaser',
+    ]);
+  });
+
   it('runs legality, size, then copies', () => {
     const banned = { legalities: { pauper: 'banned' } } as const;
     const result = new Rules(deck([card('probe', { ...banned, amount: 5 })])).validate('pauper');
