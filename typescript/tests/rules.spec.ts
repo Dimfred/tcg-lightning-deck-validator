@@ -309,6 +309,10 @@ describe('Rules.validate, a companion in the sideboard', () => {
       oracleText: 'Companion — Your starting deck contains only cards with even mana values.',
       ...overrides,
     });
+  const lurrus = card('Lurrus of the Dream-Den', {
+    ...commanderLegal,
+    oracleText: 'Companion — Each permanent card in your starting deck has mana value 2 or less.',
+  });
   const sixty = [
     card('plains', { ...commanderLegal, typeLine: 'Basic Land — Plains', amount: 59 }),
     card('odd', { ...commanderLegal, manaValue: 1 }),
@@ -340,10 +344,6 @@ describe('Rules.validate, a companion in the sideboard', () => {
   });
 
   it('warns about several Companion cards and checks none, which one is the companion is unknown', () => {
-    const lurrus = card('Lurrus of the Dream-Den', {
-      ...commanderLegal,
-      oracleText: 'Companion — Each permanent card in your starting deck has mana value 2 or less.',
-    });
     const issues = new Rules(deck(sixty, [gyruda(), lurrus])).validate('pauper');
     expect(issues).toEqual([
       expect.objectContaining({
@@ -396,6 +396,13 @@ describe('Rules.validate, a companion in the sideboard', () => {
   it('keeps it a sideboard card when the companion section is given', () => {
     const companion = [gyruda({ id: 'other', oracleId: 'other', name: 'Other' })];
     const issues = new Rules(deck(sixty, [gyruda()], [], companion)).validate('pauper');
+    expect(issues).toEqual([]);
+  });
+
+  it('does not warn about several Companion cards in the sideboard when the companion section is given', () => {
+    const companion = [gyruda({ id: 'other', oracleId: 'other', name: 'Other' })];
+    const sideboard = [gyruda(), lurrus];
+    const issues = new Rules(deck(sixty, sideboard, [], companion)).validate('pauper');
     expect(issues).toEqual([]);
   });
 });
