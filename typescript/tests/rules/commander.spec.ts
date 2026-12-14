@@ -108,6 +108,8 @@ describe('rules/commander', () => {
       ['partner', PARTNER],
       ['partner—father & son', FATHER_AND_SON],
       ['partner—friends forever', FRIENDS_FOREVER],
+      ['partner without reminder text', 'Partner'],
+      ['partner—character select without reminder text', 'Partner—Character select'],
     ])('pairs two with %s', (_, line) => {
       expect(validate([partner('a', line), partner('b', line)])).toEqual([]);
     });
@@ -131,6 +133,12 @@ describe('rules/commander', () => {
 
     it('pairs two that name each other', () => {
       expect(validate([partnerWith(PIR, TOOTHY), partnerWith(TOOTHY, PIR)])).toEqual([]);
+    });
+
+    it('pairs two without reminder text (Rory Williams, Amy Pond)', () => {
+      const rory = legend('Rory Williams', { oracleText: 'Partner with Amy Pond\nFirst strike' });
+      const amy = legend('Amy Pond', { oracleText: 'Partner with Rory Williams\nTest ability.' });
+      expect(validate([rory, amy])).toEqual([]);
     });
 
     it('rejects a partner with that names someone else', () => {
@@ -159,6 +167,11 @@ describe('rules/commander', () => {
 
     it('pairs a Choose a Background commander with a Background', () => {
       expect(validate([chooser, background])).toEqual([]);
+    });
+
+    it('pairs a Choose a Background line without reminder text', () => {
+      const bare = legend('leader', { oracleText: 'Choose a Background\nTest ability.' });
+      expect(validate([bare, background])).toEqual([]);
     });
 
     it('rejects a Background alone', () => {
@@ -190,6 +203,11 @@ describe('rules/commander', () => {
 
     it('pairs a companion with a Time Lord Doctor', () => {
       expect(validate([companion, timeLord('The Tenth Doctor', 'Time Lord Doctor')])).toEqual([]);
+    });
+
+    it("pairs a Doctor's companion line without reminder text", () => {
+      const bare = legend('Rose Tyler', { oracleText: "Doctor's companion\nTest ability." });
+      expect(validate([bare, timeLord('The Tenth Doctor', 'Time Lord Doctor')])).toEqual([]);
     });
 
     it.each([
