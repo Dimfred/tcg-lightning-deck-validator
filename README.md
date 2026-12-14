@@ -89,7 +89,8 @@ if (TCGLightningDeckValidator.supports('pauper')) {
 - `power` / `toughness` are the Scryfall strings of the front face, `null` when the card has no power / toughness box.
 - `colorIdentity` uses the Scryfall letters (`W`, `U`, `B`, `R`, `G`), for a double faced card pass the `oracle_text` of its `card_faces` joined by a newline (Scryfall leaves the top level one empty).
 - `companion` counts toward the sideboard size, except in Commander where it stays outside the game. Copies, legality and color identity check it in every format.
-- `manaCost` is the Scryfall `mana_cost`, `null` without one. Split cards (`layout: split`) pass it as is (`{1}{R} // {1}{U}`, both halves count), every other multi-face card only its front face's.
+- `manaCost` is the Scryfall `mana_cost`, `null` without one.
+- Multi-face cards: split cards (`layout: split`) pass `typeLine` and `manaCost` as Scryfall gives them (`Instant // Sorcery`, `{1}{R} // {1}{U}`), both halves count (CR 709.4). Every other layout (adventure, transform, modal DFC, flip) passes only its front face's (`card_faces[0]`).
 - Leave maybeboard and tokens out.
 
 ## Development

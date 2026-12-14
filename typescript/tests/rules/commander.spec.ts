@@ -28,10 +28,6 @@ describe('rules/commander', () => {
   it.each([
     ['a legendary creature', legend('leader')],
     [
-      'a legendary creature front face',
-      legend('leader', { typeLine: 'Legendary Creature — Test // Legendary Planeswalker — Test' }),
-    ],
-    [
       '"can be your commander"',
       card('leader', {
         typeLine: 'Legendary Planeswalker — Test',
@@ -58,7 +54,6 @@ describe('rules/commander', () => {
   it.each([
     ['a non-legendary creature', 'Creature — Test'],
     ['a legendary non-creature', 'Legendary Artifact'],
-    ['a legendary back face only', 'Creature — Test // Legendary Creature — Test'],
     ['a non-legendary Vehicle', 'Artifact — Vehicle'],
     ['a legendary Spacecraft without power / toughness', 'Legendary Artifact — Spacecraft'],
   ])('errors on %s', (_, typeLine) => {

@@ -34,7 +34,7 @@ const DOCTORS_COMPANION_LINE = /^Doctor's companion(?: \(|$)/m;
 // 702.124m: the Doctor has to be a legendary Time Lord Doctor without other creature types
 const doctorsCompanion: Pairing = (first, second) =>
   DOCTORS_COMPANION_LINE.test(first.oracleText ?? '') &&
-  /^Legendary Creature — Time Lord Doctor$/.test(cardUtils.frontFace(second));
+  /^Legendary Creature — Time Lord Doctor$/.test(second.typeLine);
 
 const PAIRINGS: readonly Pairing[] = [partner, partnerWith, background, doctorsCompanion];
 

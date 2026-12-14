@@ -17,21 +17,18 @@ class CardUtils {
     return this.types(card).some((type) => PERMANENT_TYPES.includes(type));
   }
 
-  frontFace(card: DeckCard): string {
-    return card.typeLine.split(' // ')[0];
-  }
-
   types(card: DeckCard): string[] {
-    return this.typeParts(card)[0].split(' ');
+    return this.fromHalves(card, (half) => half.split(' — ')[0]);
   }
 
   subtypes(card: DeckCard): string[] {
-    const subtypes = this.typeParts(card)[1];
-    return subtypes ? subtypes.split(' ') : [];
+    return this.fromHalves(card, (half) => half.split(' — ')[1] ?? '');
   }
 
-  private typeParts(card: DeckCard): string[] {
-    return this.frontFace(card).split(' — ');
+  // only split cards pass a "X // Y" type line, CR 709.4c gives them the types of both halves
+  private fromHalves(card: DeckCard, part: (half: string) => string): string[] {
+    const words = card.typeLine.split(' // ').flatMap((half) => part(half).split(' '));
+    return [...new Set(words.filter(Boolean))];
   }
 }
 

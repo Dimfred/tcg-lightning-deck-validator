@@ -69,6 +69,14 @@ describe('companions', () => {
       expect(breaking('Umori, the Collector', startingDeck)).toEqual([]);
     });
 
+    it('passes a split card with the shared type on its second half (CR 709.4c)', () => {
+      const startingDeck = [
+        card('rite', { typeLine: 'Sorcery', amount: 2 }),
+        card('Commit // Memory', { typeLine: 'Instant // Sorcery' }),
+      ];
+      expect(breaking('Umori, the Collector', startingDeck)).toEqual([]);
+    });
+
     it('flags the cards without the most common card type', () => {
       const startingDeck = [
         card('bear', { amount: 2 }),
