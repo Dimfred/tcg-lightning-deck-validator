@@ -43,7 +43,7 @@ Format ids are the [Scryfall legality keys](https://scryfall.com/docs/api/cards)
 | `legality`       | error    | every card is `legal` or `restricted` in the format, a missing entry counts as not legal; a Pauper Commander commander that is `not_legal` (Scryfall's answer for uncommon creatures) falls back to its Commander legality, which still bans ante and Conspiracy cards, rejects Un cards and allows the Unfinity sticker / Attraction cards like PDH |
 | `mainboard-size` | warning  | below the minimum (an unfinished deck)                                 |
 | `mainboard-size` | error    | above the maximum, for formats that have one                           |
-| `sideboard-size` | error    | above the maximum, every sideboard card (companion included outside Commander and Pauper Commander) when the format has no sideboard |
+| `sideboard-size` | error    | above the maximum, every sideboard card (companion included outside Commander, Pre-DH and Pauper Commander) when the format has no sideboard |
 | `copy-limit`     | error    | copies per card (`oracleId`), commander, mainboard, sideboard and companion summed |
 | `commander`      | warning  | no commander                                                           |
 | `commander`      | error    | not a legendary creature (also outside the battlefield, Grist), Vehicle or Spacecraft with power / toughness (front face), a Background next to its chooser or "can be your commander", more than two, two that don't pair |
@@ -106,7 +106,7 @@ if (TCGLightningDeckValidator.supports('pauper')) {
 - `power` is the Scryfall string of the front face, `null` when the card has no power / toughness box.
 - `colorIdentity` uses the Scryfall letters (`W`, `U`, `B`, `R`, `G`).
 - `oracleText` of a multi-face card is the `oracle_text` of its `card_faces` joined by a newline (Scryfall leaves the top level one empty).
-- `companion` counts toward the sideboard size, except in Commander and Pauper Commander where it stays outside the game. Copies and legality check it in every format, color identity in every format with a commander (Commander, Pre-DH, Pauper Commander, Oathbreaker).
+- `companion` counts toward the sideboard size, except in Commander, Pre-DH and Pauper Commander where it stays outside the game. Copies and legality check it in every format, color identity in every format with a commander (Commander, Pre-DH, Pauper Commander, Oathbreaker).
 - `manaCost` is the Scryfall `mana_cost`, `null` without one.
 - `printedRarities` is optional, only Pauper Commander needs it on the commander section cards and throws without it: the `rarity` of every printing whose Scryfall `games` holds `paper` or `mtgo` (Arena printings don't count), `[]` for a digital only card.
 - Multi-face cards: split cards (`layout: split`) pass `typeLine` and `manaCost` as Scryfall gives them (`Instant // Sorcery`, `{1}{R} // {1}{U}`), both halves count (CR 709.4). Every other layout (adventure, transform, modal DFC, flip, reversible) passes only its front face's (`card_faces[0]`).
