@@ -27,19 +27,19 @@ describe('rules/legality', () => {
     expect(ruleLegality.validate([group('bolt')], 'pauper')).toHaveLength(1);
   });
 
-  describe('rarity exempt', () => {
-    const rarityExempt = new Set(['leader']);
+  describe('vintage fallback', () => {
+    const vintageFallback = new Set(['leader']);
 
     it('skips a not legal card that Vintage allows', () => {
       const legalities = { paupercommander: 'not_legal', vintage: 'legal' } as const;
       const groups = [group('leader', { legalities })];
-      expect(ruleLegality.validate(groups, 'paupercommander', rarityExempt)).toEqual([]);
+      expect(ruleLegality.validate(groups, 'paupercommander', vintageFallback)).toEqual([]);
     });
 
     it('flags a card banned in the format, Vintage allowing it', () => {
       const legalities = { paupercommander: 'banned', vintage: 'legal' } as const;
       const groups = [group('leader', { legalities })];
-      expect(ruleLegality.validate(groups, 'paupercommander', rarityExempt)).toEqual([
+      expect(ruleLegality.validate(groups, 'paupercommander', vintageFallback)).toEqual([
         expect.objectContaining({ message: 'Banned: leader' }),
       ]);
     });
@@ -50,7 +50,7 @@ describe('rules/legality', () => {
     ] as const)('flags %s, Vintage decides', (_, vintage, message) => {
       const legalities = { paupercommander: 'not_legal', vintage } as const;
       const groups = [group('leader', { legalities })];
-      expect(ruleLegality.validate(groups, 'paupercommander', rarityExempt)).toEqual([
+      expect(ruleLegality.validate(groups, 'paupercommander', vintageFallback)).toEqual([
         expect.objectContaining({ message }),
       ]);
     });
@@ -58,7 +58,7 @@ describe('rules/legality', () => {
     it('still flags other not legal cards', () => {
       const legalities = { paupercommander: 'not_legal', vintage: 'legal' } as const;
       const groups = [group('bolt', { legalities })];
-      expect(ruleLegality.validate(groups, 'paupercommander', rarityExempt)).toHaveLength(1);
+      expect(ruleLegality.validate(groups, 'paupercommander', vintageFallback)).toHaveLength(1);
     });
   });
 });
