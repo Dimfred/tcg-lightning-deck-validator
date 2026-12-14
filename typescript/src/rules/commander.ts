@@ -2,39 +2,18 @@ import { cardUtils } from '../card.utils';
 import type { Deck, DeckCard } from '../deck.types';
 import type { FormatLimits } from '../formats';
 import { DeckValidationIssue } from '../issue';
+import {
+  background,
+  doctorsCompanion,
+  type Pairing,
+  pairs,
+  partner,
+  partnerWith,
+} from '../pairings';
 
 const MAX_COMMANDERS = 2;
 // CR 903.3 asks for a creature card, Grist: "As long as Grist isn't on the battlefield, it's a 1/1 Insect creature"
 const CREATURE_OUTSIDE_BATTLEFIELD = /isn't on the battlefield, it's an? [^.]*creature/;
-
-type Pairing = (first: DeckCard, second: DeckCard) => boolean;
-
-// "Partner (...)" or "Partner—Friends forever (...)", not "Partner with <name>"
-const PARTNER_LINE = /^Partner(?:—([^(\n]+?))?(?: \(|$)/m;
-
-const partner: Pairing = (first, second) => {
-  const group = partnerGroup(first);
-  return group !== null && group === partnerGroup(second);
-};
-
-// "Partner with Toothy, Imaginary Friend (When this creature enters, ...)"
-const PARTNER_WITH_LINE = /^Partner with ([^(\n]+?)(?: \(|$)/m;
-
-const partnerWith: Pairing = (first, second) =>
-  first.oracleText?.match(PARTNER_WITH_LINE)?.[1] === second.name &&
-  second.oracleText?.match(PARTNER_WITH_LINE)?.[1] === first.name;
-
-const CHOOSE_A_BACKGROUND_LINE = /^Choose a Background(?: \(|$)/m;
-
-const background: Pairing = (first, second) =>
-  CHOOSE_A_BACKGROUND_LINE.test(first.oracleText ?? '') && isBackground(second);
-
-const DOCTORS_COMPANION_LINE = /^Doctor's companion(?: \(|$)/m;
-
-// 702.124m: the Doctor has to be a legendary Time Lord Doctor without other creature types
-const doctorsCompanion: Pairing = (first, second) =>
-  DOCTORS_COMPANION_LINE.test(first.oracleText ?? '') &&
-  /^Legendary Creature — Time Lord Doctor$/.test(second.typeLine);
 
 const PAIRINGS: readonly Pairing[] = [partner, partnerWith, background, doctorsCompanion];
 
@@ -63,7 +42,7 @@ function pairing(commanders: DeckCard[]): DeckValidationIssue[] {
   if (commanders.length < 2) return [];
 
   const [first, second] = commanders;
-  if (PAIRINGS.some((paired) => paired(first, second) || paired(second, first))) return [];
+  if (pairs(PAIRINGS, first, second)) return [];
   return [issue(`${first.name} and ${second.name} can't be commanders together`, ids)];
 }
 
@@ -81,16 +60,6 @@ function canLead(card: DeckCard): boolean {
 
 function isChosenBackground(card: DeckCard, commanders: DeckCard[]): boolean {
   return commanders.some((other) => other !== card && background(other, card));
-}
-
-function isBackground(card: DeckCard): boolean {
-  return cardUtils.subtypes(card).includes('Background');
-}
-
-function partnerGroup(card: DeckCard): string | null {
-  const match = card.oracleText?.match(PARTNER_LINE);
-  if (!match) return null;
-  return match[1] ?? '';
 }
 
 function issue(message: string, deckCardIds: string[]): DeckValidationIssue {
