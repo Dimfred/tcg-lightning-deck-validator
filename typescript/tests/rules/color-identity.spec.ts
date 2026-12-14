@@ -138,6 +138,17 @@ describe('rules/color-identity', () => {
         expect(flagged(groups)).toEqual(['doom']);
       });
 
+      it('chooses the color among the spells, not the off-color creatures', () => {
+        const groups = [
+          spell('llanowar', ['G'], 'Creature — Elf'),
+          spell('mystic', ['G'], 'Creature — Elf'),
+          spell('fyndhorn', ['G'], 'Creature — Elf'),
+          spell('doom', ['B']),
+          spell('throat', ['B']),
+        ];
+        expect(flagged(groups)).toEqual(['llanowar', 'mystic', 'fyndhorn']);
+      });
+
       it('flags a spell with two extra colors', () => {
         expect(flagged([spell('bolt', ['R']), spell('charm', ['R', 'G'])])).toEqual(['charm']);
       });
@@ -210,6 +221,12 @@ describe('rules/color-identity', () => {
         const partner = card('partner', { colorIdentity: ['U'] });
         const groups = [group('kicker', { colorIdentity: ['U', 'G'] })];
         expect(flagged(groups, [piper, partner])).toEqual([]);
+      });
+
+      it('chooses a color when the Piper is the second commander', () => {
+        const partner = card('partner', { colorIdentity: ['U'] });
+        const groups = [group('llanowar', { colorIdentity: ['G'] })];
+        expect(flagged(groups, [partner, piper])).toEqual([]);
       });
     });
 
