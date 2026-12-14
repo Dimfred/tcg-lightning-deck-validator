@@ -1,0 +1,14 @@
+{
+  "name": "tcg-lightning-deck-validator",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "@types/bun": "^1.4.5",
+    "typescript": "^7.0.2"
+  }
+}
