@@ -144,12 +144,17 @@ describe('Rules.validate', () => {
     const mainboard = [
       card('Rhystic Study', { legalities: { paupercommander: 'banned' }, colorIdentity: ['U'] }),
       card('uncommon', { legalities: { paupercommander: 'not_legal', commander: 'legal' } }),
+      card('bolt', { ...pdhLegal, amount: 2 }),
       card('plains', { ...pdhLegal, typeLine: 'Basic Land — Plains', amount: 97 }),
     ];
-    const issues = new Rules(deck(mainboard, [], commander)).validate('paupercommander');
+    const sideboard = [card('extra', pdhLegal)];
+    const issues = new Rules(deck(mainboard, sideboard, commander)).validate('paupercommander');
     expect(issues.map((issue) => issue.message)).toEqual([
       'Banned: Rhystic Study',
       'Not legal: uncommon',
+      '102 / 100 cards, allows at most 100',
+      '1 sideboard card, the format has no sideboard',
+      '2 / 1 copies of bolt',
       'Outside the commander color identity: Rhystic Study',
     ]);
   });
