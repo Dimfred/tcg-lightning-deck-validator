@@ -148,7 +148,10 @@ describe('rules/size sideboard', () => {
       oathbreakerLimits,
     );
     expect(result).toEqual([
-      expect.objectContaining({ message: '1 sideboard card, the format has no sideboard' }),
+      expect.objectContaining({
+        message: '1 sideboard card, the format has no sideboard',
+        deckCardIds: ['lurrus'],
+      }),
     ]);
   });
 

@@ -35,7 +35,7 @@ Format ids are the [Scryfall legality keys](https://scryfall.com/docs/api/cards)
 | `legality`       | error    | every card is `legal` or `restricted` in the format, a missing entry counts as not legal |
 | `mainboard-size` | warning  | below the minimum (an unfinished deck)                                 |
 | `mainboard-size` | error    | above the maximum, for formats that have one                           |
-| `sideboard-size` | error    | above the maximum                                                      |
+| `sideboard-size` | error    | above the maximum, every sideboard card (companion included outside Commander) when the format has no sideboard |
 | `copy-limit`     | error    | copies per card (`oracleId`), commander, mainboard, sideboard and companion summed |
 | `commander`      | warning  | no commander                                                           |
 | `commander`      | error    | not a legendary creature (also outside the battlefield, Grist), Vehicle or Spacecraft with power / toughness (front face), a Background next to its chooser or "can be your commander", more than two, two that don't pair |
@@ -44,7 +44,7 @@ Format ids are the [Scryfall legality keys](https://scryfall.com/docs/api/cards)
 | `color-identity` | error    | a card outside the combined color identity of the commanders (Oathbreaker: of the oathbreakers, signature spells left to the `commander` rule), skipped without a commander |
 | `companion`      | error    | more than one companion, a card without Companion in the companion section, a companion banned as companion (Lutri in Commander), a starting deck (commander + mainboard) that breaks the companion condition |
 
-Rulebreaker commanders (Seluma, Maular, The Everforger, Grizzlegom, Valko Indorian, The Unluckiest Planeswalker, Tolabow, Whtz) apply their deck construction exceptions. They are listed by name, a new Rulebreaker needs an entry. Tolabow's extra spell color is taken to be the one most of those spells need.
+Rulebreaker commanders (Seluma, Maular, The Everforger, Grizzlegom, Valko Indorian, The Unluckiest Planeswalker, Tolabow, Whtz) apply their deck construction exceptions. They are listed by name, a new Rulebreaker needs an entry. Tolabow's extra spell color is taken to be the one most of those spells need. Rulebreakers and the chosen color below apply in Commander only, an oathbreaker (The Unluckiest Planeswalker) gets none.
 
 Commanders that "choose a color before the game begins" (The Prismatic Piper, Faceless One, Clara Oswald) add one color to the identity, taken to be the one most off-color cards need.
 
@@ -97,7 +97,7 @@ if (TCGLightningDeckValidator.supports('pauper')) {
 - `power` is the Scryfall string of the front face, `null` when the card has no power / toughness box.
 - `colorIdentity` uses the Scryfall letters (`W`, `U`, `B`, `R`, `G`).
 - `oracleText` of a multi-face card is the `oracle_text` of its `card_faces` joined by a newline (Scryfall leaves the top level one empty).
-- `companion` counts toward the sideboard size, except in Commander where it stays outside the game. Copies and legality check it in every format, color identity in Commander and Oathbreaker. Rulebreakers apply in Commander only.
+- `companion` counts toward the sideboard size, except in Commander where it stays outside the game. Copies and legality check it in every format, color identity in Commander and Oathbreaker.
 - `manaCost` is the Scryfall `mana_cost`, `null` without one.
 - Multi-face cards: split cards (`layout: split`) pass `typeLine` and `manaCost` as Scryfall gives them (`Instant // Sorcery`, `{1}{R} // {1}{U}`), both halves count (CR 709.4). Every other layout (adventure, transform, modal DFC, flip, reversible) passes only its front face's (`card_faces[0]`).
 - Reversible cards (`layout: reversible_card`, `Okaun, Eye of Chaos // Okaun, Eye of Chaos`) have an empty top level on Scryfall: pass `oracleId` (`oracle_id`), `name`, `manaValue` (`cmc`), `power` from `card_faces[0]` too, otherwise "Partner with Okaun, Eye of Chaos" doesn't find its pair.

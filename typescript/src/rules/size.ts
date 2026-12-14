@@ -38,9 +38,11 @@ function sideboard(cards: DeckCard[], limit: FormatLimits['sideboard']): DeckVal
   const count = cardUtils.count(cards);
   if (!limit || count <= limit.max) return [];
 
-  const message =
-    limit.max === 0
-      ? `${count} sideboard card${count === 1 ? '' : 's'}, the format has no sideboard`
-      : `${count} / ${limit.max} sideboard cards, allows at most ${limit.max}`;
+  if (limit.max === 0) {
+    const message = `${count} sideboard card${count === 1 ? '' : 's'}, the format has no sideboard`;
+    const ids = cards.map((card) => card.id);
+    return [new DeckValidationIssue('sideboard-size', 'error', message, ids)];
+  }
+  const message = `${count} / ${limit.max} sideboard cards, allows at most ${limit.max}`;
   return [new DeckValidationIssue('sideboard-size', 'error', message)];
 }
