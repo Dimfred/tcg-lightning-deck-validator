@@ -1,0 +1,27 @@
+fail_fast: true
+
+repos:
+  - repo: local
+    hooks:
+      ######################################################################
+      # TYPESCRIPT
+      - id: typescript-make-format
+        name: typescript make format
+        entry: bash -c 'cd typescript && make format'
+        language: system
+        pass_filenames: false
+        files: ^typescript/((src|tests)/|package\.json$|bun\.lock$|tsconfig\.json$|biome\.json$)
+
+      - id: typescript-make-lint
+        name: typescript make lint
+        entry: bash -c 'cd typescript && make lint'
+        language: system
+        pass_filenames: false
+        files: ^typescript/((src|tests)/|package\.json$|bun\.lock$|tsconfig\.json$|biome\.json$)
+
+      - id: typescript-make-test
+        name: typescript make test
+        entry: bash -c 'cd typescript && make test'
+        language: system
+        pass_filenames: false
+        files: ^typescript/((src|tests)/|package\.json$|bun\.lock$|tsconfig\.json$|biome\.json$)
