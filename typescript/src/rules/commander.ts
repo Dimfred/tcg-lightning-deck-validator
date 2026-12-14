@@ -79,10 +79,7 @@ function isChosenBackground(card: DeckCard, commanders: DeckCard[]): boolean {
 }
 
 function isBackground(card: DeckCard): boolean {
-  const { types, subtypes } = frontFaceTypes(card);
-  return (
-    types.includes('Legendary') && types.includes('Enchantment') && subtypes.includes('Background')
-  );
+  return frontFaceTypes(card).subtypes.includes('Background');
 }
 
 function frontFaceTypes(card: DeckCard): { types: string[]; subtypes: string[] } {

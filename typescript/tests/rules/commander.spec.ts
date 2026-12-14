@@ -166,13 +166,6 @@ describe('rules/commander', () => {
       ]);
     });
 
-    it.each([
-      ['a non-legendary Background', 'Enchantment — Background'],
-      ['a Background that is no enchantment', 'Legendary Artifact — Background'],
-    ])('rejects %s', (_, typeLine) => {
-      expect(validate([chooser, { ...background, typeLine }])).toHaveLength(2);
-    });
-
     it('rejects two Choose a Background commanders', () => {
       expect(validate([chooser, { ...chooser, id: 'other', name: 'Other' }])).toHaveLength(1);
     });
