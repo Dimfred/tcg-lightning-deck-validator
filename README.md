@@ -38,6 +38,8 @@ Format ids are the [Scryfall legality keys](https://scryfall.com/docs/api/cards)
 
 Rulebreaker commanders (Seluma, Maular, The Everforger, Grizzlegom, Valko Indorian, The Unluckiest Planeswalker, Tolabow, Whtz) apply their deck construction exceptions. They are listed by name, a new Rulebreaker needs an entry. Tolabow's extra spell color is taken to be the one most of those spells need.
 
+Commanders that "choose a color before the game begins" (The Prismatic Piper, Faceless One, Clara Oswald) add one color to the identity, taken to be the one most off-color cards need.
+
 Commander pairs (read from the oracle text): Partner, Partner—&lt;group&gt; with the same group (e.g. Friends forever), Partner with (both name each other), Choose a Background + a Background, Doctor's companion + a Time Lord Doctor.
 
 Copy limit exceptions:

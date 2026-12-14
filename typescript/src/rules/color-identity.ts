@@ -1,7 +1,9 @@
 import type { DeckCard, DeckCardGroup } from '../deck.types';
 import type { FormatLimits } from '../formats';
 import { DeckValidationIssue } from '../issue';
-import { RULEBREAKERS, type Rulebreaker } from '../rulebreakers';
+import { RULEBREAKERS } from '../rulebreakers';
+
+const CHOOSES_A_COLOR = /is your commander, choose a color before the game begins/;
 
 export function validate(
   groups: DeckCardGroup[],
@@ -18,7 +20,10 @@ export function validate(
       (group) => !rulebreakers.some((rulebreaker) => rulebreaker.anyColorIdentity?.(group.card)),
     );
 
-  const extraColorCards = offColor.filter((group) => allowsExtraColor(rulebreakers, group));
+  const extraColorMatches = commanders.flatMap(extraColorMatch);
+  const extraColorCards = offColor.filter((group) =>
+    extraColorMatches.some((match) => match(group.card)),
+  );
   const chosen = mostCommonExtraColor(extraColorCards, identity);
   return offColor
     .filter((group) => !extraColorCards.includes(group) || !isOnlyColor(group, identity, chosen))
@@ -37,8 +42,11 @@ function extraColors(group: DeckCardGroup, identity: Set<string>): string[] {
   return group.card.colorIdentity.filter((color) => !identity.has(color));
 }
 
-function allowsExtraColor(rulebreakers: Rulebreaker[], group: DeckCardGroup): boolean {
-  return rulebreakers.some((rulebreaker) => rulebreaker.oneExtraColor?.(group.card));
+// CR 903.4b: "If The Prismatic Piper is your commander, choose a color before the game begins."
+function extraColorMatch(commander: DeckCard): ((card: DeckCard) => boolean)[] {
+  if (CHOOSES_A_COLOR.test(commander.oracleText ?? '')) return [() => true];
+  const match = RULEBREAKERS[commander.name]?.oneExtraColor;
+  return match ? [match] : [];
 }
 
 // the player chooses the extra color, the one most cards need flags the fewest

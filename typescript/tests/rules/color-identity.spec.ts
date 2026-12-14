@@ -107,6 +107,40 @@ describe('rules/color-identity', () => {
       });
     });
 
+    describe('a commander that chooses a color (The Prismatic Piper)', () => {
+      const piper = card('The Prismatic Piper', {
+        oracleText:
+          'If The Prismatic Piper is your commander, choose a color before the game begins. The Prismatic Piper is the chosen color.\nPartner (You can have two commanders if both have partner.)',
+      });
+      const flagged = (groups: DeckCardGroup[], commanders = [piper]) =>
+        ruleColorIdentity
+          .validate(groups, commanders, limits)
+          .flatMap((issue) => issue.deckCardIds);
+
+      it('allows any card of one color', () => {
+        const groups = [
+          group('bear', { colorIdentity: ['G'] }),
+          group('growth', { colorIdentity: ['G'] }),
+        ];
+        expect(flagged(groups)).toEqual([]);
+      });
+
+      it('flags cards of a second color', () => {
+        const groups = [
+          group('bear', { colorIdentity: ['G'] }),
+          group('growth', { colorIdentity: ['G'] }),
+          group('bolt', { colorIdentity: ['R'] }),
+        ];
+        expect(flagged(groups)).toEqual(['bolt']);
+      });
+
+      it('adds the chosen color to the identity of the partner', () => {
+        const partner = card('partner', { colorIdentity: ['U'] });
+        const groups = [group('kicker', { colorIdentity: ['U', 'G'] })];
+        expect(flagged(groups, [piper, partner])).toEqual([]);
+      });
+    });
+
     it('applies the rulebreaker of the partner too', () => {
       const commanders = [
         card('leader', { colorIdentity: ['W'] }),
