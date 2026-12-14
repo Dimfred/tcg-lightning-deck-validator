@@ -55,8 +55,6 @@ function pairing(leaders: DeckCard[]): DeckValidationIssue[] {
 
 // 906.4b: every oathbreaker gets one signature spell inside its own color identity
 function signatureSpells(leaders: DeckCard[], spells: DeckCard[]): DeckValidationIssue[] {
-  if (leaders.length > MAX_OATHBREAKERS) return [];
-
   const ids = [...new Set(spells.map((card) => card.id))];
   const outside = [...new Set(spells)].filter(
     (spell) => !leaders.some((leader) => fits(spell, leader)),
@@ -64,6 +62,7 @@ function signatureSpells(leaders: DeckCard[], spells: DeckCard[]): DeckValidatio
   const issues = outside.map((spell) =>
     issue(`Signature spell outside the oathbreaker color identity: ${spell.name}`, [spell.id]),
   );
+  if (leaders.length > MAX_OATHBREAKERS) return issues;
   if (spells.length < leaders.length) {
     const message = `${spells.length} / ${leaders.length} signature spells`;
     return [new DeckValidationIssue('commander', 'warning', message, ids), ...issues];

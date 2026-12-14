@@ -33,7 +33,7 @@ describe('rules/oathbreaker', () => {
   it.each([
     ['an instant', 'Instant'],
     ['a sorcery', 'Sorcery'],
-    ['a split card with a sorcery half', 'Instant // Sorcery'],
+    ['a split card', 'Instant // Sorcery'],
   ])('passes a planeswalker with %s as signature spell', (_, typeLine) => {
     expect(validate([chandra, spell('spell', ['R'], typeLine)])).toEqual([]);
   });
@@ -157,6 +157,14 @@ describe('rules/oathbreaker', () => {
           message: "Chandra and Jace can't be oathbreakers together",
           deckCardIds: ['Chandra', 'Jace'],
         }),
+      ]);
+    });
+
+    it('flags an off-color signature spell next to more than two oathbreakers', () => {
+      const leaders = [will, rowan, walker('Jace', ['U'])];
+      expect(messages([...leaders, spell('growth', ['G'])])).toEqual([
+        '3 oathbreakers, allows at most 2',
+        'Signature spell outside the oathbreaker color identity: growth',
       ]);
     });
 
