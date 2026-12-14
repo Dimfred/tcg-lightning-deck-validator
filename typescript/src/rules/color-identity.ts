@@ -15,7 +15,7 @@ export function validate(
   const offColor = groups
     .filter((group) => extraColors(group, identity).length > 0)
     .filter(
-      (group) => !rulebreakers.some((rulebreaker) => rulebreaker.anyColorIdentity(group.card)),
+      (group) => !rulebreakers.some((rulebreaker) => rulebreaker.anyColorIdentity?.(group.card)),
     );
 
   const extraColorCards = offColor.filter((group) => allowsExtraColor(rulebreakers, group));

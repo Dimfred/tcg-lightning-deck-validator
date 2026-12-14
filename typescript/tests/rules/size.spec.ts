@@ -38,6 +38,21 @@ describe('rules/size mainboard', () => {
     );
     expect(result).toEqual([]);
   });
+
+  describe('Whtz, the Bibliophile', () => {
+    const capped: FormatLimits = { ...limits, mainboard: { min: 100, max: 100 }, commander: true };
+    const whtz = [card('Whtz, the Bibliophile')];
+
+    it('lifts the maximum', () => {
+      const result = ruleSize.validate(deck([card('bolt', { amount: 199 })], [], whtz), capped);
+      expect(result).toEqual([]);
+    });
+
+    it('keeps the minimum', () => {
+      const result = ruleSize.validate(deck([card('bolt', { amount: 98 })], [], whtz), capped);
+      expect(result).toEqual([expect.objectContaining({ severity: 'warning' })]);
+    });
+  });
 });
 
 describe('rules/size sideboard', () => {

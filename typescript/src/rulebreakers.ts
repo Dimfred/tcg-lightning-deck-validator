@@ -4,8 +4,9 @@ import type { DeckCard } from './deck.types';
 type CardMatch = (card: DeckCard) => boolean;
 
 export interface Rulebreaker {
-  anyColorIdentity: CardMatch;
+  anyColorIdentity?: CardMatch;
   oneExtraColor?: CardMatch;
+  noMaxDeckSize?: boolean;
 }
 
 const isBasicLand: CardMatch = (card) => cardUtils.types(card).includes('Basic');
@@ -45,4 +46,5 @@ export const RULEBREAKERS: Readonly<Record<string, Rulebreaker>> = {
     oneExtraColor: anyOf(hasType('Instant'), hasType('Sorcery')),
   },
   'Valko Indorian': { anyColorIdentity: anyOf(isBasicLand, hasSubtype('Phyrexian')) },
+  'Whtz, the Bibliophile': { noMaxDeckSize: true },
 };

@@ -1,6 +1,7 @@
 import type { Deck, DeckCard } from '../deck.types';
 import type { FormatLimits } from '../formats';
 import { DeckValidationIssue } from '../issue';
+import { RULEBREAKERS } from '../rulebreakers';
 
 export function validate(deck: Deck, limits: FormatLimits): DeckValidationIssue[] {
   // tournament rules keep the companion in the sideboard, Commander outside the game (CR 903.11)
@@ -14,7 +15,8 @@ function mainboard(deck: Deck, limit: FormatLimits['mainboard']): DeckValidation
     const message = `${count} / ${limit.min} cards, needs at least ${limit.min}`;
     return [new DeckValidationIssue('mainboard-size', 'warning', message)];
   }
-  if (limit.max !== undefined && count > limit.max) {
+  const noMax = deck.commander.some((card) => RULEBREAKERS[card.name]?.noMaxDeckSize);
+  if (limit.max !== undefined && !noMax && count > limit.max) {
     const message = `${count} / ${limit.max} cards, allows at most ${limit.max}`;
     return [new DeckValidationIssue('mainboard-size', 'error', message)];
   }
