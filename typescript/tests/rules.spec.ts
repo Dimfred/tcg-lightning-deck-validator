@@ -339,13 +339,20 @@ describe('Rules.validate, a companion in the sideboard', () => {
     expect(issues).toEqual([]);
   });
 
-  it('checks none of several Companion cards, which one is the companion is unknown', () => {
+  it('warns about several Companion cards and checks none, which one is the companion is unknown', () => {
     const lurrus = card('Lurrus of the Dream-Den', {
       ...commanderLegal,
       oracleText: 'Companion — Each permanent card in your starting deck has mana value 2 or less.',
     });
     const issues = new Rules(deck(sixty, [gyruda(), lurrus])).validate('pauper');
-    expect(issues).toEqual([]);
+    expect(issues).toEqual([
+      expect.objectContaining({
+        ruleId: 'companion',
+        severity: 'warning',
+        message: '2 Companion cards in the sideboard, the companion condition is not checked',
+        deckCardIds: ['Gyruda, Doom of Depths', 'Lurrus of the Dream-Den'],
+      }),
+    ]);
   });
 
   it('keeps it a sideboard card when the companion section is given', () => {

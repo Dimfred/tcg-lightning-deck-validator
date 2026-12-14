@@ -53,7 +53,7 @@ Format ids are the [Scryfall legality keys](https://scryfall.com/docs/api/cards)
 | `commander`      | warning  | Oathbreaker: no oathbreaker, fewer signature spells than oathbreakers |
 | `commander`      | error    | Oathbreaker: a card in the commander section that is neither a planeswalker (front face) nor an instant / sorcery, more than two oathbreakers, two without Partner / Partner with, more signature spells than oathbreakers, a signature spell outside every oathbreaker's own color identity, two spells that need the same oathbreaker |
 | `color-identity` | error    | a card outside the combined color identity of the commanders (Oathbreaker: of the oathbreakers, signature spells left to the `commander` rule), skipped without a commander |
-| `companion`      | error    | more than one companion, a card without Companion in the companion section, a companion banned as companion (Lutri in Commander), a starting deck (commander + mainboard) that breaks the companion condition |
+| `companion`      | error    | more than one companion, a card without Companion in the companion section, a companion banned as companion (Lutri in Commander), a starting deck (commander + mainboard) that breaks the companion condition; warning: several Companion cards in the sideboard without a companion section |
 
 Rulebreaker commanders (Seluma, Maular, The Everforger, Grizzlegom, Valko Indorian, The Unluckiest Planeswalker, Tolabow, Whtz) apply their deck construction exceptions. They are listed by name, a new Rulebreaker needs an entry. Tolabow's extra spell color is taken to be the one most of those spells need. Rulebreakers and the chosen color below apply in Commander and Pre-DH only, an oathbreaker (The Unluckiest Planeswalker) gets none.
 
@@ -109,7 +109,7 @@ if (TCGLightningDeckValidator.supports('pauper')) {
 - `colorIdentity` uses the Scryfall letters (`W`, `U`, `B`, `R`, `G`).
 - `oracleText` of a multi-face card is the `oracle_text` of its `card_faces` joined by a newline (Scryfall leaves the top level one empty).
 - `companion` counts toward the sideboard size, except in Commander, Pre-DH, Pauper Commander and Brawl where it stays outside the game. Copies and legality check it in every format, color identity in every format with a commander (Commander, Pre-DH, Pauper Commander, Brawl, Oathbreaker).
-- `companion` may stay empty: then a single Companion card in the sideboard is the companion. With several Companion cards in the sideboard none is checked, which one is the companion is unknown.
+- `companion` may stay empty: then a single Companion card in the sideboard is the companion. With several Companion cards in the sideboard none is checked (a `companion` warning), which one is the companion is unknown.
 - `manaCost` is the Scryfall `mana_cost`, `null` without one.
 - `printedRarities` is optional, only Pauper Commander needs it on the commander section cards and throws without it: the `rarity` of every printing whose Scryfall `games` holds `paper` or `mtgo` (Arena printings don't count), `[]` for a digital only card.
 - Multi-face cards: split cards (`layout: split`) pass `typeLine` and `manaCost` as Scryfall gives them (`Instant // Sorcery`, `{1}{R} // {1}{U}`), both halves count (CR 709.4). Every other layout (adventure, transform, modal DFC, flip, reversible) passes only its front face's (`card_faces[0]`).

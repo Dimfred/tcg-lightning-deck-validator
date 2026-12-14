@@ -12,7 +12,20 @@ export function validate(deck: Deck, limits: FormatLimits): DeckValidationIssue[
     ...invalidCompanions(deck.companion, limits),
     ...tooMany(deck.companion),
     ...deck.companion.flatMap((card) => brokenCondition(card, deck, limits)),
+    ...unknownCompanion(deck),
   ];
+}
+
+// Rules only takes a single Companion card of the sideboard as the companion
+function unknownCompanion(deck: Deck): DeckValidationIssue[] {
+  if (deck.companion.length > 0) return [];
+  const companions = deck.sideboard.filter((card) => cardUtils.isCompanion(card));
+  const count = cardUtils.count(companions);
+  if (count <= MAX_COMPANIONS) return [];
+
+  const message = `${count} Companion cards in the sideboard, the companion condition is not checked`;
+  const ids = companions.map((card) => card.id);
+  return [new DeckValidationIssue('companion', 'warning', message, ids)];
 }
 
 // CR 702.139b: the starting deck is the deck without the sideboard, in Commander with the commander
