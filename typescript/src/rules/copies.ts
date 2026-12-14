@@ -21,7 +21,7 @@ export function validate(groups: DeckCardGroup[], limits: FormatLimits): DeckVal
 }
 
 function allowanceOf(card: DeckCard, max: number): number {
-  if (cardUtils.types(card).includes('Basic')) return Number.POSITIVE_INFINITY;
+  if (cardUtils.isBasic(card)) return Number.POSITIVE_INFINITY;
 
   // "A deck can have any number of cards named X." / "... up to seven cards named X." / "... only one card named X."
   const match = card.oracleText?.match(

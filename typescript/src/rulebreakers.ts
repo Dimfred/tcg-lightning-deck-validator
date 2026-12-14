@@ -1,7 +1,4 @@
-import { cardUtils } from './card.utils';
-import type { DeckCard } from './deck.types';
-
-type CardMatch = (card: DeckCard) => boolean;
+import { type CardMatch, cardUtils } from './card.utils';
 
 export interface Rulebreaker {
   anyColorIdentity?: CardMatch;
@@ -9,7 +6,7 @@ export interface Rulebreaker {
   noMaxDeckSize?: boolean;
 }
 
-const isBasicLand: CardMatch = (card) => cardUtils.types(card).includes('Basic');
+const isBasicLand: CardMatch = (card) => cardUtils.isBasic(card);
 const hasType =
   (type: string): CardMatch =>
   (card) =>

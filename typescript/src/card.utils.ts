@@ -5,7 +5,17 @@ const PERMANENT_TYPES = ['Artifact', 'Battle', 'Creature', 'Enchantment', 'Land'
 const CHANGELING = /^Changeling\b/m;
 const REGEX_SPECIAL = /[.*+?^${}()|[\]\\]/g;
 
+export type CardMatch = (card: DeckCard) => boolean;
+
 class CardUtils {
+  count(cards: DeckCard[]): number {
+    return cards.reduce((sum, card) => sum + card.amount, 0);
+  }
+
+  isBasic(card: DeckCard): boolean {
+    return this.types(card).includes('Basic');
+  }
+
   hasCreatureType(card: DeckCard, type: string): boolean {
     return this.subtypes(card).includes(type) || this.isEveryCreatureType(card);
   }

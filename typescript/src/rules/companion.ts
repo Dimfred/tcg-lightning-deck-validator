@@ -1,3 +1,4 @@
+import { cardUtils } from '../card.utils';
 import { COMPANIONS } from '../companions';
 import type { Deck, DeckCard } from '../deck.types';
 import type { FormatLimits } from '../formats';
@@ -29,7 +30,7 @@ function brokenCondition(
   const issues = breakers.length ? [breakingCardsIssue(companion, breakers)] : [];
   if (condition.extraCards === undefined) return issues;
 
-  const size = startingDeck.reduce((sum, card) => sum + card.amount, 0);
+  const size = cardUtils.count(startingDeck);
   const minSize = limits.mainboard.min + condition.extraCards;
   if (size >= minSize) return issues;
   const message = `${companion.name} needs at least ${minSize} cards, the deck has ${size}`;
@@ -37,7 +38,7 @@ function brokenCondition(
 }
 
 function breakingCardsIssue(companion: DeckCard, breakers: DeckCard[]): DeckValidationIssue {
-  const count = breakers.reduce((sum, card) => sum + card.amount, 0);
+  const count = cardUtils.count(breakers);
   const cards = count === 1 ? '1 card breaks' : `${count} cards break`;
   const ids = [companion.id, ...breakers.map((card) => card.id)];
   return issue(`${cards} the companion condition of ${companion.name}`, ids);
@@ -56,7 +57,7 @@ function invalidCompanions(cards: DeckCard[], limits: FormatLimits): DeckValidat
 }
 
 function tooMany(cards: DeckCard[]): DeckValidationIssue[] {
-  const count = cards.reduce((sum, card) => sum + card.amount, 0);
+  const count = cardUtils.count(cards);
   if (count <= MAX_COMPANIONS) return [];
 
   const ids = cards.map((card) => card.id);

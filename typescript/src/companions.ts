@@ -1,7 +1,5 @@
-import { cardUtils } from './card.utils';
+import { type CardMatch, cardUtils } from './card.utils';
 import type { DeckCard } from './deck.types';
-
-type CardMatch = (card: DeckCard) => boolean;
 
 export interface CompanionCondition {
   breakingCards?: (startingDeck: DeckCard[]) => DeckCard[];
@@ -40,9 +38,7 @@ const hasUniqueManaSymbols: CardMatch = (card) => {
 function withoutSharedCardType(startingDeck: DeckCard[]): DeckCard[] {
   const nonland = startingDeck.filter((card) => !cardUtils.isLand(card));
   const count = (type: string) =>
-    nonland
-      .filter((card) => cardUtils.types(card).includes(type))
-      .reduce((sum, card) => sum + card.amount, 0);
+    cardUtils.count(nonland.filter((card) => cardUtils.types(card).includes(type)));
   const shared = NONLAND_CARD_TYPES.reduce((best, type) =>
     count(type) > count(best) ? type : best,
   );
