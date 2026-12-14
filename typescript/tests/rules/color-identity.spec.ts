@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test';
+import type { DeckCardGroup } from '../../src/deck.types';
 import type { FormatLimits } from '../../src/formats';
 import * as ruleColorIdentity from '../../src/rules/color-identity';
 import { card, group } from '../deck.fixtures';
@@ -78,6 +79,32 @@ describe('rules/color-identity', () => {
       ['Valko Indorian', 'Creature — Horror', 0],
     ])('%s rejects a black %s (mana value %d)', (commander, typeLine, manaValue) => {
       expect(validate(commander, typeLine, manaValue)).toHaveLength(1);
+    });
+
+    describe('Tolabow, Loch Rascal', () => {
+      const tolabow = [card('Tolabow, Loch Rascal', { colorIdentity: ['U'] })];
+      const spell = (name: string, colorIdentity: string[], typeLine = 'Instant') =>
+        group(name, { typeLine, colorIdentity });
+      const flagged = (groups: DeckCardGroup[]) =>
+        ruleColorIdentity.validate(groups, tolabow, limits).flatMap((issue) => issue.deckCardIds);
+
+      it('allows instants and sorceries with one extra color', () => {
+        const groups = [spell('bolt', ['R']), spell('blaze', ['U', 'R'], 'Sorcery')];
+        expect(flagged(groups)).toEqual([]);
+      });
+
+      it('flags spells of a second extra color, keeping the most common one', () => {
+        const groups = [spell('bolt', ['R']), spell('doom', ['B']), spell('blaze', ['R'])];
+        expect(flagged(groups)).toEqual(['doom']);
+      });
+
+      it('flags a spell with two extra colors', () => {
+        expect(flagged([spell('bolt', ['R']), spell('charm', ['R', 'G'])])).toEqual(['charm']);
+      });
+
+      it('flags an off-color creature', () => {
+        expect(flagged([spell('goblin', ['R'], 'Creature — Goblin')])).toEqual(['goblin']);
+      });
     });
 
     it('applies the rulebreaker of the partner too', () => {
