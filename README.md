@@ -1,0 +1,82 @@
+# TCG Lightning Deck Validator
+
+Magic: The Gathering deck validation rules, used by the TCG Lightning apps.
+
+
+| Language   | Folder        | Status  |
+|------------|---------------|---------|
+| TypeScript | `typescript/` | ✅      |
+| Kotlin     | `kotlin/`     | planned |
+| Swift      | `swift/`      | planned |
+
+
+## Formats
+
+
+| Format | Id       | Rules                                                                            |
+|--------|----------|----------------------------------------------------------------------------------|
+| Pauper | `pauper` | legality, at least 60 mainboard cards, at most 15 sideboard cards, at most 4 copies |
+
+
+Format ids are the [Scryfall legality keys](https://scryfall.com/docs/api/cards) (`legalities.pauper`), so a card's Scryfall `legalities` can be passed through as is.
+
+## Rules
+
+
+| Rule id          | Severity | Checks                                                                 |
+|------------------|----------|------------------------------------------------------------------------|
+| `legality`       | error    | every card is `legal` or `restricted` in the format, a missing entry counts as not legal |
+| `mainboard-size` | warning  | below the minimum (an unfinished deck)                                 |
+| `mainboard-size` | error    | above the maximum, for formats that have one                           |
+| `sideboard-size` | error    | above the maximum                                                      |
+| `copy-limit`     | error    | copies per card name, mainboard and sideboard summed                   |
+
+Copy limit exceptions:
+
+- basic lands (`Basic` supertype, also snow basics) have no limit
+- the card's oracle text wins over the format limit: "A deck can have any number of cards named …" has no limit, "… up to seven cards named …" / "… only one card named …" set their own (one to nine)
+
+Copies and legality are grouped by card name, so different printings of the same card count together.
+
+## TypeScript
+
+```ts
+import { type Deck, TCGLightningDeckValidator } from 'tcg-lightning-deck-validator';
+
+const deck: Deck = {
+  mainboard: [
+    {
+      id: 'row-1',
+      name: 'Lightning Bolt',
+      amount: 4,
+      typeLine: 'Instant',
+      oracleText: 'Lightning Bolt deals 3 damage to any target.',
+      legalities: { pauper: 'legal' },
+    },
+  ],
+  sideboard: [],
+};
+
+if (TCGLightningDeckValidator.supports('pauper')) {
+  const issues = new TCGLightningDeckValidator('pauper').validate(deck);
+  // [{ ruleId: 'mainboard-size', severity: 'warning', message: '4 / 60 cards, needs at least 60', deckCardIds: [] }]
+}
+```
+
+- `id` is yours: issues about specific cards return those ids in `deckCardIds`, so you can mark the offending rows. Deck wide issues (sizes) have an empty list.
+- `supports(format)` narrows any string to a supported `DeckFormat`.
+- Commander / companion sections don't exist yet: put the companion into `sideboard`, leave maybeboard and tokens out.
+
+## Development
+
+Needs [bun](https://bun.sh) and [pre-commit](https://pre-commit.com/#install).
+
+```sh
+make init    # pre-commit hook (format, lint, test on commit) + dependencies of all languages
+make format
+make lint    # lint + type-check
+make test
+make help    # all targets
+```
+
+Each language folder has its own `Makefile` with the same targets, the root one runs them for all languages.
