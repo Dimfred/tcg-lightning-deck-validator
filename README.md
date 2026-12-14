@@ -1,6 +1,6 @@
 # TCG Lightning Deck Validator
 
-Magic: The Gathering deck validation rules, used by the TCG Lightning apps.
+Magic: The Gathering deck validation rules, used by the [TCG Lightning](https://tcg-lightning.com) apps.
 
 
 | Language   | Folder        | Status  |
