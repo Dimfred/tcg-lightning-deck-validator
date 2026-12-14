@@ -10,7 +10,6 @@ export const card = (name: string, overrides: Partial<DeckCard> = {}): DeckCard 
   manaCost: null,
   oracleText: null,
   power: null,
-  toughness: null,
   colorIdentity: [],
   legalities: {},
   ...overrides,

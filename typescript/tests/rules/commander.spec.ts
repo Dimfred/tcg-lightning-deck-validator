@@ -37,7 +37,7 @@ describe('rules/commander', () => {
     ['a legendary Vehicle', card('leader', { typeLine: 'Legendary Artifact — Vehicle' })],
     [
       'a legendary Spacecraft with power / toughness',
-      card('leader', { typeLine: 'Legendary Artifact — Spacecraft', power: '4', toughness: '3' }),
+      card('leader', { typeLine: 'Legendary Artifact — Spacecraft', power: '4' }),
     ],
     [
       'a legendary creature card outside the battlefield (Grist)',

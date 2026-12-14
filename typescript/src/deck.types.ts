@@ -10,7 +10,6 @@ export interface DeckCard {
   manaCost: string | null;
   oracleText: string | null;
   power: string | null;
-  toughness: string | null;
   colorIdentity: string[];
   legalities: Partial<Record<string, DeckCardLegality>>;
 }

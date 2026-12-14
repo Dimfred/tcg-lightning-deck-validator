@@ -69,7 +69,6 @@ const deck: Deck = {
       manaCost: '{R}',
       oracleText: 'Lightning Bolt deals 3 damage to any target.',
       power: null,
-      toughness: null,
       colorIdentity: ['R'],
       legalities: { pauper: 'legal' },
     },
@@ -86,13 +85,13 @@ if (TCGLightningDeckValidator.supports('pauper')) {
 
 - `id` is yours: issues about specific cards return those ids in `deckCardIds`, so you can mark the offending rows. Deck wide issues (sizes) have an empty list.
 - `supports(format)` narrows any string to a supported `DeckFormat`.
-- `power` / `toughness` are the Scryfall strings of the front face, `null` when the card has no power / toughness box.
+- `power` is the Scryfall string of the front face, `null` when the card has no power / toughness box.
 - `colorIdentity` uses the Scryfall letters (`W`, `U`, `B`, `R`, `G`).
 - `oracleText` of a multi-face card is the `oracle_text` of its `card_faces` joined by a newline (Scryfall leaves the top level one empty).
 - `companion` counts toward the sideboard size, except in Commander where it stays outside the game. Copies and legality check it in every format, color identity in Commander.
 - `manaCost` is the Scryfall `mana_cost`, `null` without one.
 - Multi-face cards: split cards (`layout: split`) pass `typeLine` and `manaCost` as Scryfall gives them (`Instant // Sorcery`, `{1}{R} // {1}{U}`), both halves count (CR 709.4). Every other layout (adventure, transform, modal DFC, flip, reversible) passes only its front face's (`card_faces[0]`).
-- Reversible cards (`layout: reversible_card`, `Okaun, Eye of Chaos // Okaun, Eye of Chaos`) have an empty top level on Scryfall: pass `name`, `manaValue` (`cmc`), `power` / `toughness` from `card_faces[0]` too, otherwise "Partner with Okaun, Eye of Chaos" doesn't find its pair.
+- Reversible cards (`layout: reversible_card`, `Okaun, Eye of Chaos // Okaun, Eye of Chaos`) have an empty top level on Scryfall: pass `name`, `manaValue` (`cmc`), `power` from `card_faces[0]` too, otherwise "Partner with Okaun, Eye of Chaos" doesn't find its pair.
 - Leave maybeboard and tokens out.
 
 ## Development
