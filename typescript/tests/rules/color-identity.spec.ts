@@ -62,9 +62,12 @@ describe('rules/color-identity', () => {
       ['Seluma, Light of Aysen', 'Basic Snow Land — Swamp', 0],
       ['The Everforger', 'Artifact Creature — Construct', 0],
       ['The Everforger', 'Artifact — Equipment', 0],
+      ['The Everforger', 'Basic Land — Swamp', 0],
       ['The Unluckiest Planeswalker', 'Enchantment — Aura', 0],
+      ['The Unluckiest Planeswalker', 'Basic Land — Swamp', 0],
       ['Tolabow, Loch Rascal', 'Basic Land — Swamp', 0],
       ['Valko Indorian', 'Creature — Phyrexian Horror', 0],
+      ['Valko Indorian', 'Basic Land — Swamp', 0],
     ])('%s allows a black %s (mana value %d)', (commander, typeLine, manaValue) => {
       expect(validate(commander, typeLine, manaValue)).toEqual([]);
     });
