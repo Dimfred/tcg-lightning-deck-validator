@@ -17,6 +17,22 @@ describe('Rules.validate', () => {
     ]);
   });
 
+  it('groups a reversible printing with the card by oracle id', () => {
+    const vents = { ...legal, oracleId: 'vents', typeLine: 'Land' };
+    const mainboard = [
+      card('Steam Vents', { ...vents, id: 'vents-a', amount: 3 }),
+      card('Steam Vents // Steam Vents', { ...vents, id: 'vents-b', amount: 2 }),
+      card('mountain', { ...legal, typeLine: 'Basic Land — Mountain', amount: 55 }),
+    ];
+    expect(new Rules(deck(mainboard)).validate('pauper')).toEqual([
+      expect.objectContaining({
+        ruleId: 'copy-limit',
+        message: '5 / 4 copies of Steam Vents',
+        deckCardIds: ['vents-a', 'vents-b'],
+      }),
+    ]);
+  });
+
   it('groups the commander section with the deck', () => {
     const commander = [card('bolt', { ...legal, id: 'bolt-a' })];
     const mainboard = [card('bolt', { ...legal, id: 'bolt-b', amount: 59 })];

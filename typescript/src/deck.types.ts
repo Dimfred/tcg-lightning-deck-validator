@@ -2,6 +2,7 @@ export type DeckCardLegality = 'legal' | 'not_legal' | 'banned' | 'restricted';
 
 export interface DeckCard {
   id: string;
+  oracleId: string;
   name: string;
   amount: number;
   typeLine: string;

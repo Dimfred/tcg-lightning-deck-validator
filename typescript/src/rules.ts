@@ -12,7 +12,7 @@ export class Rules {
   private readonly groups: DeckCardGroup[];
 
   constructor(private readonly deck: Deck) {
-    this.groups = this.groupByName();
+    this.groups = this.groupByOracleId();
   }
 
   validate(format: DeckFormat): DeckValidationIssue[] {
@@ -28,13 +28,14 @@ export class Rules {
     ];
   }
 
-  private groupByName(): DeckCardGroup[] {
+  // reversible printings ("Steam Vents // Steam Vents") share the oracle id, not the name
+  private groupByOracleId(): DeckCardGroup[] {
     const groups = new Map<string, DeckCardGroup>();
     const { commander, mainboard, sideboard, companion } = this.deck;
     for (const card of [...commander, ...mainboard, ...sideboard, ...companion]) {
-      const group = groups.get(card.name);
+      const group = groups.get(card.oracleId);
       if (!group) {
-        groups.set(card.name, {
+        groups.set(card.oracleId, {
           name: card.name,
           card,
           amount: card.amount,

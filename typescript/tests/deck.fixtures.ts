@@ -2,6 +2,7 @@ import type { Deck, DeckCard, DeckCardGroup } from '../src/deck.types';
 
 export const card = (name: string, overrides: Partial<DeckCard> = {}): DeckCard => ({
   id: name,
+  oracleId: name,
   name,
   amount: 1,
   typeLine: 'Creature — Test',

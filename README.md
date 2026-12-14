@@ -47,7 +47,7 @@ Copy limit exceptions:
 - basic lands (`Basic` supertype, also snow basics) have no limit
 - the card's oracle text wins over the format limit: "A deck can have any number of cards named …" has no limit, "… up to seven cards named …" / "… only one card named …" set their own (one to nine)
 
-Copies and legality are grouped by card name, so different printings of the same card count together.
+Copies and legality are grouped by the Scryfall `oracle_id`, so different printings of the same card count together, also reversible ones named `Steam Vents // Steam Vents`.
 
 ## TypeScript
 
@@ -59,6 +59,7 @@ const deck: Deck = {
   mainboard: [
     {
       id: 'row-1',
+      oracleId: '4457ed35-7c10-48c8-9776-456485fdf070',
       name: 'Lightning Bolt',
       amount: 4,
       typeLine: 'Instant',
