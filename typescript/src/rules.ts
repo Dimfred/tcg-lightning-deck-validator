@@ -1,6 +1,7 @@
 import type { Deck, DeckCardGroup } from './deck.types';
 import { type DeckFormat, FORMATS } from './formats';
 import type { DeckValidationIssue } from './issue';
+import * as ruleColorIdentity from './rules/color-identity';
 import * as ruleCommander from './rules/commander';
 import * as ruleCopies from './rules/copies';
 import * as ruleLegality from './rules/legality';
@@ -21,6 +22,7 @@ export class Rules {
       ...ruleSize.validate(this.deck, limits),
       ...ruleCopies.validate(this.groups, limits),
       ...ruleCommander.validate(this.deck, limits),
+      ...ruleColorIdentity.validate(this.groups, this.deck.commander, limits),
     ];
   }
 
