@@ -33,6 +33,15 @@ describe('companions', () => {
       },
       { typeLine: 'Creature — Shapeshifter' },
     ],
+    [
+      'Kaheera, the Orphanguard',
+      {
+        typeLine: 'Legendary Creature — Illusion',
+        oracleText:
+          "Mistform Ultimus is every creature type (even if this card isn't on the battlefield).",
+      },
+      { typeLine: 'Creature — Illusion' },
+    ],
     ['Keruga, the Macrosage', { manaValue: 3 }, { manaValue: 2 }],
     ['Keruga, the Macrosage', land, { manaValue: 0 }],
     ['Lurrus of the Dream-Den', { manaValue: 2 }, { manaValue: 3 }],
