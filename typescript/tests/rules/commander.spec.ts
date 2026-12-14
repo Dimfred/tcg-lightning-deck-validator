@@ -43,6 +43,14 @@ describe('rules/commander', () => {
       'a legendary Spacecraft with power / toughness',
       card('leader', { typeLine: 'Legendary Artifact — Spacecraft', power: '4', toughness: '3' }),
     ],
+    [
+      'a legendary creature card outside the battlefield (Grist)',
+      card('Grist, the Hunger Tide', {
+        typeLine: 'Legendary Planeswalker — Grist',
+        oracleText:
+          "As long as Grist isn't on the battlefield, it's a 1/1 Insect creature in addition to its other types.",
+      }),
+    ],
   ])('passes %s', (_, commander) => {
     expect(validate([commander])).toEqual([]);
   });

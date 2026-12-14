@@ -4,6 +4,8 @@ import type { FormatLimits } from '../formats';
 import { DeckValidationIssue } from '../issue';
 
 const MAX_COMMANDERS = 2;
+// CR 903.3 asks for a creature card, Grist: "As long as Grist isn't on the battlefield, it's a 1/1 Insect creature"
+const CREATURE_OUTSIDE_BATTLEFIELD = /isn't on the battlefield, it's an? [^.]*creature/;
 
 type Pairing = (first: DeckCard, second: DeckCard) => boolean;
 
@@ -73,6 +75,7 @@ function canLead(card: DeckCard): boolean {
   const subtypes = cardUtils.subtypes(card);
   if (!types.includes('Legendary')) return false;
   if (types.includes('Creature') || subtypes.includes('Vehicle')) return true;
+  if (CREATURE_OUTSIDE_BATTLEFIELD.test(card.oracleText ?? '')) return true;
   return subtypes.includes('Spacecraft') && card.power !== null;
 }
 
