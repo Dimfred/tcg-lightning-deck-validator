@@ -8,6 +8,7 @@ export interface FormatLimits {
 
 export const FORMATS = {
   pauper: { mainboard: { min: 60 }, sideboard: { max: 15 }, copies: 4 },
+  standard: { mainboard: { min: 60 }, sideboard: { max: 15 }, copies: 4 },
   commander: {
     mainboard: { min: 100, max: 100 },
     sideboard: { max: 0 },

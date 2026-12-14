@@ -16,6 +16,7 @@ Magic: The Gathering deck validation rules, used by the TCG Lightning apps.
 | Format    | Id          | Rules                                                                                                 |
 |-----------|-------------|-------------------------------------------------------------------------------------------------------|
 | Pauper    | `pauper`    | legality, at least 60 mainboard cards, at most 15 sideboard cards, at most 4 copies, companion       |
+| Standard  | `standard`  | legality, at least 60 mainboard cards, at most 15 sideboard cards, at most 4 copies, companion       |
 | Commander | `commander` | legality, exactly 100 cards incl. commanders, no sideboard, 1 copy, commander, color identity, companion |
 
 

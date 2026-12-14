@@ -4,7 +4,7 @@ import { TCGLightningDeckValidator } from '../src/validator';
 import { card, deck } from './deck.fixtures';
 
 describe('TCGLightningDeckValidator.supports', () => {
-  it.each(['pauper', 'commander'])('knows %p', (format) => {
+  it.each(['pauper', 'standard', 'commander'])('knows %p', (format) => {
     expect(TCGLightningDeckValidator.supports(format)).toBe(true);
   });
 
