@@ -131,6 +131,39 @@ describe('rules/commander', () => {
     });
   });
 
+  describe('background', () => {
+    const chooser = legend('Wilson, Refined Grizzly', {
+      oracleText:
+        "This spell can't be countered.\nChoose a Background (You can have a Background as a second commander.)",
+    });
+    const background = card('Candlekeep Sage', {
+      typeLine: 'Legendary Enchantment — Background',
+      oracleText:
+        'Commander creatures you own have "When this creature enters or leaves the battlefield, draw a card."',
+    });
+
+    it('pairs a Choose a Background commander with a Background', () => {
+      expect(validate([chooser, background])).toEqual([]);
+    });
+
+    it('rejects a Background alone', () => {
+      expect(validate([background])).toEqual([
+        expect.objectContaining({ message: 'Not a valid commander: Candlekeep Sage' }),
+      ]);
+    });
+
+    it('rejects a Background next to a commander without Choose a Background', () => {
+      expect(validate([legend('leader'), background]).map((issue) => issue.message)).toEqual([
+        'Not a valid commander: Candlekeep Sage',
+        "leader and Candlekeep Sage can't be commanders together",
+      ]);
+    });
+
+    it('rejects two Choose a Background commanders', () => {
+      expect(validate([chooser, { ...chooser, id: 'other', name: 'Other' }])).toHaveLength(1);
+    });
+  });
+
   it('counts the amount of a commander row', () => {
     expect(validate([legend('a', { amount: 2 })])).toEqual([
       expect.objectContaining({ message: "a and a can't be commanders together" }),

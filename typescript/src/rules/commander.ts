@@ -21,7 +21,12 @@ const partnerWith: Pairing = (first, second) =>
   first.oracleText?.match(PARTNER_WITH_LINE)?.[1] === second.name &&
   second.oracleText?.match(PARTNER_WITH_LINE)?.[1] === first.name;
 
-const PAIRINGS: readonly Pairing[] = [partner, partnerWith];
+const CHOOSE_A_BACKGROUND_LINE = /^Choose a Background(?: \(|$)/m;
+
+const background: Pairing = (first, second) =>
+  CHOOSE_A_BACKGROUND_LINE.test(first.oracleText ?? '') && isBackground(second);
+
+const PAIRINGS: readonly Pairing[] = [partner, partnerWith, background];
 
 export function validate(deck: Deck, limits: FormatLimits): DeckValidationIssue[] {
   if (!limits.commander) return [];
@@ -36,7 +41,7 @@ export function validate(deck: Deck, limits: FormatLimits): DeckValidationIssue[
 
 function invalidCommanders(cards: DeckCard[]): DeckValidationIssue[] {
   return cards
-    .filter((card) => !canLead(card))
+    .filter((card) => !canLead(card) && !isChosenBackground(card, cards))
     .map((card) => issue(`Not a valid commander: ${card.name}`, [card.id]));
 }
 
@@ -53,9 +58,21 @@ function pairing(commanders: DeckCard[]): DeckValidationIssue[] {
 }
 
 function canLead(card: DeckCard): boolean {
-  const frontFace = card.typeLine.split(' // ')[0];
-  if (frontFace.includes('Legendary') && frontFace.includes('Creature')) return true;
+  const face = frontFace(card);
+  if (face.includes('Legendary') && face.includes('Creature')) return true;
   return card.oracleText?.includes('can be your commander') ?? false;
+}
+
+function isChosenBackground(card: DeckCard, commanders: DeckCard[]): boolean {
+  return commanders.some((other) => other !== card && background(other, card));
+}
+
+function isBackground(card: DeckCard): boolean {
+  return frontFace(card).includes('Background');
+}
+
+function frontFace(card: DeckCard): string {
+  return card.typeLine.split(' // ')[0];
 }
 
 function partnerGroup(card: DeckCard): string | null {
