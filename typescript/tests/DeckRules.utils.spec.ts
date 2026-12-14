@@ -4,7 +4,6 @@ import { deckRulesUtils } from '../src/DeckRules.utils';
 
 const card = (name: string, overrides: Partial<DeckCard> = {}): DeckCard => ({
   id: name,
-  oracleId: name,
   name,
   amount: 1,
   typeLine: 'Creature — Test',
@@ -67,8 +66,8 @@ describe('deckRulesUtils.copyLimit', () => {
   });
 
   it('sums printings across mainboard and sideboard', () => {
-    const mainboard = [card('bolt-a', { oracleId: 'bolt', amount: 3 })];
-    const sideboard = [card('bolt-b', { oracleId: 'bolt', amount: 2 })];
+    const mainboard = [card('bolt', { id: 'bolt-a', amount: 3 })];
+    const sideboard = [card('bolt', { id: 'bolt-b', amount: 2 })];
     expect(rule(deck(mainboard, sideboard))).toEqual([
       expect.objectContaining({ ruleId: 'copy-limit', deckCardIds: ['bolt-a', 'bolt-b'] }),
     ]);

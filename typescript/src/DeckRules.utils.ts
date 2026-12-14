@@ -43,7 +43,7 @@ class DeckRulesUtils {
 
   copyLimit(max: number): DeckValidationRule {
     return (deck) =>
-      this.groupByOracle([...deck.mainboard, ...deck.sideboard]).flatMap((group) => {
+      this.groupByName([...deck.mainboard, ...deck.sideboard]).flatMap((group) => {
         const count = this.count(group);
         const allowance = this.copyAllowance(group[0], max);
         if (count <= allowance) return [];
@@ -55,7 +55,7 @@ class DeckRulesUtils {
 
   legality(format: string): DeckValidationRule {
     return (deck) =>
-      this.groupByOracle([...deck.mainboard, ...deck.sideboard]).flatMap((group) => {
+      this.groupByName([...deck.mainboard, ...deck.sideboard]).flatMap((group) => {
         const status = group[0].legalities[format] ?? 'not_legal';
         if (status === 'legal' || status === 'restricted') return [];
 
@@ -78,10 +78,10 @@ class DeckRulesUtils {
     return COPY_ALLOWANCE_WORDS.get(match[2]) ?? max;
   }
 
-  private groupByOracle(cards: DeckCard[]): DeckCard[][] {
+  private groupByName(cards: DeckCard[]): DeckCard[][] {
     const groups = new Map<string, DeckCard[]>();
     for (const card of cards) {
-      groups.set(card.oracleId, [...(groups.get(card.oracleId) ?? []), card]);
+      groups.set(card.name, [...(groups.get(card.name) ?? []), card]);
     }
     return [...groups.values()];
   }

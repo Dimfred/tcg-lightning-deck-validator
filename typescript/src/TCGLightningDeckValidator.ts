@@ -3,7 +3,7 @@ import { DECK_FORMAT_RULES, type DeckFormat } from './DeckFormats.constants';
 import { deckRulesUtils } from './DeckRules.utils';
 import type { DeckValidationIssue, DeckValidationRule } from './DeckValidation.types';
 
-export class TCGLightningValidator {
+export class TCGLightningDeckValidator {
   private readonly rules: readonly DeckValidationRule[];
 
   static supports(format: string): format is DeckFormat {

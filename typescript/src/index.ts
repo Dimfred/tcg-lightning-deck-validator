@@ -5,4 +5,4 @@ export type {
   DeckValidationRuleId,
   DeckValidationSeverity,
 } from './DeckValidation.types';
-export { TCGLightningValidator } from './TCGLightningValidator';
+export { TCGLightningDeckValidator } from './TCGLightningDeckValidator';

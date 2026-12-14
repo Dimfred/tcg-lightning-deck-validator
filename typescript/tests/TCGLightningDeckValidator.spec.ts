@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import type { DeckCard } from '../src/Deck.types';
-import { TCGLightningValidator } from '../src/TCGLightningValidator';
+import { TCGLightningDeckValidator } from '../src/TCGLightningDeckValidator';
 
 const card = (
   name: string,
@@ -8,7 +8,6 @@ const card = (
   pauper: DeckCard['legalities']['pauper'],
 ): DeckCard => ({
   id: name,
-  oracleId: name,
   name,
   amount,
   typeLine: 'Instant',
@@ -16,18 +15,18 @@ const card = (
   legalities: { pauper },
 });
 
-describe('TCGLightningValidator.supports', () => {
+describe('TCGLightningDeckValidator.supports', () => {
   it('knows pauper', () => {
-    expect(TCGLightningValidator.supports('pauper')).toBe(true);
+    expect(TCGLightningDeckValidator.supports('pauper')).toBe(true);
   });
 
   it.each(['Pauper', 'commander', '', 'toString'])('rejects %p', (format) => {
-    expect(TCGLightningValidator.supports(format)).toBe(false);
+    expect(TCGLightningDeckValidator.supports(format)).toBe(false);
   });
 });
 
-describe('TCGLightningValidator.validate', () => {
-  const validator = new TCGLightningValidator('pauper');
+describe('TCGLightningDeckValidator.validate', () => {
+  const validator = new TCGLightningDeckValidator('pauper');
 
   it('passes a legal pauper deck', () => {
     const mountain = { ...card('mountain', 56, 'legal'), typeLine: 'Basic Land — Mountain' };
