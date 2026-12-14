@@ -68,12 +68,10 @@ function pairing(commanders: DeckCard[]): DeckValidationIssue[] {
 function canLead(card: DeckCard): boolean {
   if (card.oracleText?.includes('can be your commander')) return true;
 
-  const [types, subtypes = ''] = frontFace(card).split(' — ');
-  const typeWords = types.split(' ');
-  const subtypeWords = subtypes.split(' ');
-  if (!typeWords.includes('Legendary')) return false;
-  if (typeWords.includes('Creature') || subtypeWords.includes('Vehicle')) return true;
-  return subtypeWords.includes('Spacecraft') && card.power !== null;
+  const { types, subtypes } = frontFaceTypes(card);
+  if (!types.includes('Legendary')) return false;
+  if (types.includes('Creature') || subtypes.includes('Vehicle')) return true;
+  return subtypes.includes('Spacecraft') && card.power !== null;
 }
 
 function isChosenBackground(card: DeckCard, commanders: DeckCard[]): boolean {
@@ -81,7 +79,15 @@ function isChosenBackground(card: DeckCard, commanders: DeckCard[]): boolean {
 }
 
 function isBackground(card: DeckCard): boolean {
-  return frontFace(card).includes('Background');
+  const { types, subtypes } = frontFaceTypes(card);
+  return (
+    types.includes('Legendary') && types.includes('Enchantment') && subtypes.includes('Background')
+  );
+}
+
+function frontFaceTypes(card: DeckCard): { types: string[]; subtypes: string[] } {
+  const [types, subtypes = ''] = frontFace(card).split(' — ');
+  return { types: types.split(' '), subtypes: subtypes.split(' ') };
 }
 
 function frontFace(card: DeckCard): string {
