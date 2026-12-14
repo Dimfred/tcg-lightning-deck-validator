@@ -24,7 +24,7 @@ export class Rules {
       ...ruleCopies.validate(this.groups, limits),
       ...ruleCommander.validate(this.deck, limits),
       ...ruleColorIdentity.validate(this.groups, this.deck.commander, limits),
-      ...ruleCompanion.validate(this.deck),
+      ...ruleCompanion.validate(this.deck, limits),
     ];
   }
 

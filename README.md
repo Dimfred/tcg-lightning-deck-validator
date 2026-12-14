@@ -34,7 +34,7 @@ Format ids are the [Scryfall legality keys](https://scryfall.com/docs/api/cards)
 | `commander`      | warning  | no commander                                                           |
 | `commander`      | error    | not a legendary creature, Vehicle or Spacecraft with power / toughness (front face) or "can be your commander", more than two, two that don't pair |
 | `color-identity` | error    | a card outside the combined color identity of the commanders, skipped without a commander |
-| `companion`      | error    | more than one companion, a card without Companion in the companion section |
+| `companion`      | error    | more than one companion, a card without Companion in the companion section, a companion banned as companion (Lutri in Commander) |
 
 Rulebreaker commanders (Seluma, Maular, The Everforger, Grizzlegom, Valko Indorian, The Unluckiest Planeswalker, Tolabow, Whtz) apply their deck construction exceptions. They are listed by name, a new Rulebreaker needs an entry. Tolabow's extra spell color is taken to be the one most of those spells need.
 

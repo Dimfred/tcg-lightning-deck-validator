@@ -3,6 +3,7 @@ export interface FormatLimits {
   sideboard?: { max: number };
   copies: number;
   commander?: boolean;
+  bannedAsCompanion?: readonly string[];
 }
 
 export const FORMATS = {
@@ -12,6 +13,7 @@ export const FORMATS = {
     sideboard: { max: 0 },
     copies: 1,
     commander: true,
+    bannedAsCompanion: ['Lutri, the Spellchaser'],
   },
 } as const satisfies Record<string, FormatLimits>;
 
