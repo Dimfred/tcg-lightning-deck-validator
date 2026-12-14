@@ -249,6 +249,25 @@ describe('rules/color-identity', () => {
       ]);
     });
 
+    it('ignores a rulebreaker that leads an oathbreaker deck (The Unluckiest Planeswalker)', () => {
+      const oathbreaker: FormatLimits = { ...limits, commander: 'oathbreaker' };
+      const unluckiest = [card('The Unluckiest Planeswalker', { colorIdentity: ['W'] })];
+      expect(
+        ruleColorIdentity.validate([black('Enchantment — Aura')], unluckiest, oathbreaker),
+      ).toEqual([expect.objectContaining({ ruleId: 'color-identity' })]);
+    });
+
+    it('gives an oathbreaker that chooses a color no extra color', () => {
+      const oathbreaker: FormatLimits = { ...limits, commander: 'oathbreaker' };
+      const chooser = card('chooser', {
+        oracleText: 'If chooser is your commander, choose a color before the game begins.',
+        colorIdentity: ['W'],
+      });
+      expect(ruleColorIdentity.validate([black('Instant')], [chooser], oathbreaker)).toHaveLength(
+        1,
+      );
+    });
+
     it('applies the rulebreaker of the partner too', () => {
       const commanders = [
         card('leader', { colorIdentity: ['W'] }),

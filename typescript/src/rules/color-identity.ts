@@ -13,14 +13,16 @@ export function validate(
   if (!limits.commander || commanders.length === 0) return [];
 
   const identity = new Set(commanders.flatMap((commander) => commander.colorIdentity));
-  const rulebreakers = commanders.flatMap((commander) => RULEBREAKERS[commander.name] ?? []);
+  // Rulebreakers and "if X is your commander" only work for a Commander commander
+  const leaders = limits.commander === 'commander' ? commanders : [];
+  const rulebreakers = leaders.flatMap((commander) => RULEBREAKERS[commander.name] ?? []);
   const offColor = groups
     .filter((group) => extraColors(group, identity).length > 0)
     .filter(
       (group) => !rulebreakers.some((rulebreaker) => rulebreaker.anyColorIdentity?.(group.card)),
     );
 
-  const extraColorMatches = commanders.flatMap(extraColorMatch);
+  const extraColorMatches = leaders.flatMap(extraColorMatch);
   const extraColorCards = offColor.filter((group) =>
     extraColorMatches.some((match) => match(group.card)),
   );
