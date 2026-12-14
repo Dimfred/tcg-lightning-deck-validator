@@ -3,6 +3,7 @@ import type { DeckCard } from './deck.types';
 const PERMANENT_TYPES = ['Artifact', 'Battle', 'Creature', 'Enchantment', 'Land', 'Planeswalker'];
 // CR 702.73a: changeling works in every zone
 const CHANGELING = /^Changeling\b/m;
+const COMPANION_LINE = /^Companion — /m;
 const REGEX_SPECIAL = /[.*+?^${}()|[\]\\]/g;
 
 export type CardMatch = (card: DeckCard) => boolean;
@@ -10,6 +11,10 @@ export type CardMatch = (card: DeckCard) => boolean;
 class CardUtils {
   count(cards: DeckCard[]): number {
     return cards.reduce((sum, card) => sum + card.amount, 0);
+  }
+
+  isCompanion(card: DeckCard): boolean {
+    return COMPANION_LINE.test(card.oracleText ?? '');
   }
 
   isBasic(card: DeckCard): boolean {

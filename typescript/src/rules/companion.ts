@@ -6,7 +6,6 @@ import { DeckValidationIssue } from '../issue';
 
 // CR 103.2b
 const MAX_COMPANIONS = 1;
-const COMPANION_LINE = /^Companion — /m;
 
 export function validate(deck: Deck, limits: FormatLimits): DeckValidationIssue[] {
   return [
@@ -46,7 +45,7 @@ function breakingCardsIssue(companion: DeckCard, breakers: DeckCard[]): DeckVali
 
 function invalidCompanions(cards: DeckCard[], limits: FormatLimits): DeckValidationIssue[] {
   return cards.flatMap((card) => {
-    if (!COMPANION_LINE.test(card.oracleText ?? '')) {
+    if (!cardUtils.isCompanion(card)) {
       return [issue(`Not a companion: ${card.name}`, [card.id])];
     }
     if (limits.bannedAsCompanion?.includes(card.name)) {

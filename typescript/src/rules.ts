@@ -1,3 +1,4 @@
+import { cardUtils } from './card.utils';
 import type { Deck, DeckCardGroup } from './deck.types';
 import { type DeckFormat, FORMATS, type FormatLimits } from './formats';
 import type { DeckValidationIssue } from './issue';
@@ -10,10 +11,23 @@ import * as ruleOathbreaker from './rules/oathbreaker';
 import * as ruleSize from './rules/size';
 
 export class Rules {
+  private readonly deck: Deck;
   private readonly groups: DeckCardGroup[];
 
-  constructor(private readonly deck: Deck) {
+  constructor(deck: Deck) {
+    this.deck = this.withSideboardCompanion(deck);
     this.groups = this.groupByOracleId();
+  }
+
+  // CR 702.139a: the companion is revealed from the sideboard (outside the game in Commander),
+  // with several Companion cards there it's unknown which one is the companion, none is checked
+  private withSideboardCompanion(deck: Deck): Deck {
+    if (deck.companion.length > 0) return deck;
+    const companions = deck.sideboard.filter((card) => cardUtils.isCompanion(card));
+    if (cardUtils.count(companions) !== 1) return deck;
+
+    const sideboard = deck.sideboard.filter((card) => card !== companions[0]);
+    return { ...deck, sideboard, companion: companions };
   }
 
   validate(format: DeckFormat): DeckValidationIssue[] {

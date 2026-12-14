@@ -300,3 +300,57 @@ describe('Rules.validate', () => {
     ]);
   });
 });
+
+describe('Rules.validate, a companion in the sideboard', () => {
+  const commanderLegal = { legalities: { commander: 'legal', pauper: 'legal' } } as const;
+  const gyruda = (overrides = {}) =>
+    card('Gyruda, Doom of Depths', {
+      ...commanderLegal,
+      oracleText: 'Companion — Your starting deck contains only cards with even mana values.',
+      ...overrides,
+    });
+  const sixty = [
+    card('plains', { ...commanderLegal, typeLine: 'Basic Land — Plains', amount: 59 }),
+    card('odd', { ...commanderLegal, manaValue: 1 }),
+  ];
+  const messages = (issues: { message: string }[]) => issues.map((issue) => issue.message);
+
+  it('checks the companion condition of a Companion card in the sideboard', () => {
+    const issues = new Rules(deck(sixty, [gyruda()])).validate('pauper');
+    expect(messages(issues)).toEqual([
+      '1 card breaks the companion condition of Gyruda, Doom of Depths',
+    ]);
+  });
+
+  it('still counts it toward the sideboard size', () => {
+    const sideboard = [card('extra', { ...commanderLegal, amount: 15 }), gyruda()];
+    const issues = new Rules(deck(sixty, sideboard)).validate('pauper');
+    expect(messages(issues)).toContain('16 / 15 sideboard cards, allows at most 15');
+  });
+
+  it('keeps it outside the game in Commander, not a sideboard card', () => {
+    const commander = [
+      card('leader', { ...commanderLegal, typeLine: 'Legendary Creature — Human' }),
+    ];
+    const mainboard = [
+      card('filler', { ...commanderLegal, typeLine: 'Basic Land — Plains', amount: 99 }),
+    ];
+    const issues = new Rules(deck(mainboard, [gyruda()], commander)).validate('commander');
+    expect(issues).toEqual([]);
+  });
+
+  it('checks none of several Companion cards, which one is the companion is unknown', () => {
+    const lurrus = card('Lurrus of the Dream-Den', {
+      ...commanderLegal,
+      oracleText: 'Companion — Each permanent card in your starting deck has mana value 2 or less.',
+    });
+    const issues = new Rules(deck(sixty, [gyruda(), lurrus])).validate('pauper');
+    expect(issues).toEqual([]);
+  });
+
+  it('keeps it a sideboard card when the companion section is given', () => {
+    const companion = [gyruda({ id: 'other', oracleId: 'other', name: 'Other' })];
+    const issues = new Rules(deck(sixty, [gyruda()], [], companion)).validate('pauper');
+    expect(issues).toEqual([]);
+  });
+});
