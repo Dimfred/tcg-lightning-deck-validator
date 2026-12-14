@@ -73,6 +73,25 @@ describe('rules/size sideboard', () => {
     ]);
   });
 
+  it('counts the companion as a sideboard card', () => {
+    const result = ruleSize.validate(
+      deck([card('bolt', { amount: 60 })], [card('bolt', { amount: 15 })], [], [card('lurrus')]),
+      limits,
+    );
+    expect(result).toEqual([
+      expect.objectContaining({ message: '16 / 15 sideboard cards, allows at most 15' }),
+    ]);
+  });
+
+  it('keeps the companion outside the game in commander', () => {
+    const commanderLimits: FormatLimits = { ...limits, sideboard: { max: 0 }, commander: true };
+    const result = ruleSize.validate(
+      deck([card('bolt', { amount: 60 })], [], [], [card('lurrus')]),
+      commanderLimits,
+    );
+    expect(result).toEqual([]);
+  });
+
   it('skips formats without a sideboard limit', () => {
     const result = ruleSize.validate(
       deck([card('bolt', { amount: 60 })], [card('bolt', { amount: 99 })]),

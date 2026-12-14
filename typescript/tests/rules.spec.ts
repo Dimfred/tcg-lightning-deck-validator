@@ -25,6 +25,16 @@ describe('Rules.validate', () => {
     ]);
   });
 
+  it('groups the companion section with the deck', () => {
+    const mainboard = [card('lurrus', { ...legal, id: 'lurrus-a', amount: 60 })];
+    const companion = [
+      card('lurrus', { ...legal, id: 'lurrus-b', oracleText: 'Companion — Test condition.' }),
+    ];
+    expect(new Rules(deck(mainboard, [], [], companion)).validate('pauper')).toEqual([
+      expect.objectContaining({ ruleId: 'copy-limit', deckCardIds: ['lurrus-a', 'lurrus-b'] }),
+    ]);
+  });
+
   it('reports one legality issue per name with every printing', () => {
     const banned = { legalities: { pauper: 'banned' } } as const;
     const mainboard = [

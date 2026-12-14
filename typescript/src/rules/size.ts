@@ -3,7 +3,9 @@ import type { FormatLimits } from '../formats';
 import { DeckValidationIssue } from '../issue';
 
 export function validate(deck: Deck, limits: FormatLimits): DeckValidationIssue[] {
-  return [...mainboard(deck, limits.mainboard), ...sideboard(deck, limits.sideboard)];
+  // tournament rules keep the companion in the sideboard, Commander outside the game (CR 903.11)
+  const sideboardCards = limits.commander ? deck.sideboard : [...deck.sideboard, ...deck.companion];
+  return [...mainboard(deck, limits.mainboard), ...sideboard(sideboardCards, limits.sideboard)];
 }
 
 function mainboard(deck: Deck, limit: FormatLimits['mainboard']): DeckValidationIssue[] {
@@ -19,8 +21,8 @@ function mainboard(deck: Deck, limit: FormatLimits['mainboard']): DeckValidation
   return [];
 }
 
-function sideboard(deck: Deck, limit: FormatLimits['sideboard']): DeckValidationIssue[] {
-  const count = countCards(deck.sideboard);
+function sideboard(cards: DeckCard[], limit: FormatLimits['sideboard']): DeckValidationIssue[] {
+  const count = countCards(cards);
   if (!limit || count <= limit.max) return [];
 
   const message =

@@ -17,10 +17,12 @@ export const deck = (
   mainboard: DeckCard[],
   sideboard: DeckCard[] = [],
   commander: DeckCard[] = [],
+  companion: DeckCard[] = [],
 ): Deck => ({
   commander,
   mainboard,
   sideboard,
+  companion,
 });
 
 export const group = (name: string, overrides: Partial<DeckCard> = {}): DeckCardGroup => {

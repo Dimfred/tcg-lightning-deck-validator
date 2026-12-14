@@ -1,5 +1,11 @@
 export type DeckValidationRuleId =
-  'mainboard-size' | 'sideboard-size' | 'copy-limit' | 'legality' | 'commander' | 'color-identity';
+  | 'mainboard-size'
+  | 'sideboard-size'
+  | 'copy-limit'
+  | 'legality'
+  | 'commander'
+  | 'color-identity'
+  | 'companion';
 
 export type DeckValidationSeverity = 'error' | 'warning';
 

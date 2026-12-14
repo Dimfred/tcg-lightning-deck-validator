@@ -16,6 +16,7 @@ export interface Deck {
   commander: DeckCard[];
   mainboard: DeckCard[];
   sideboard: DeckCard[];
+  companion: DeckCard[];
 }
 
 export interface DeckCardGroup {
