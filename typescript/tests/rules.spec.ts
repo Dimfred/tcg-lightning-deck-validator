@@ -83,9 +83,7 @@ describe('Rules.validate', () => {
       typeLine: 'Legendary Creature — Human',
       colorIdentity: ['W'],
     };
-    // only PDH lets a not legal commander fall back to Vintage
-    const notLegal = { legalities: { commander: 'not_legal', vintage: 'legal' } } as const;
-    const commander = [card('leader', legend), card('buddy', { ...legend, ...notLegal })];
+    const commander = [card('leader', legend), card('buddy', legend)];
     const mainboard = [
       card('Sol Ring', { ...commanderLegal, typeLine: 'Artifact', amount: 2 }),
       card('bolt', { ...commanderLegal, typeLine: 'Instant', colorIdentity: ['R'] }),
@@ -98,7 +96,6 @@ describe('Rules.validate', () => {
     });
     const issues = new Rules(deck(mainboard, sideboard, commander, [lutri])).validate('commander');
     expect(issues.map((issue) => issue.message)).toEqual([
-      'Not legal: buddy',
       '101 / 100 cards, allows at most 100',
       '1 sideboard card, the format has no sideboard',
       '2 / 1 copies of Sol Ring',
@@ -113,7 +110,8 @@ describe('Rules.validate', () => {
     const predhLegal = { legalities: { predh: 'legal' } } as const;
     const commander = [
       card('leader', {
-        ...predhLegal,
+        // only PDH lets a not legal commander fall back to its Commander legality
+        legalities: { predh: 'not_legal', commander: 'legal' },
         typeLine: 'Legendary Creature — Human',
         colorIdentity: ['W'],
       }),
@@ -127,24 +125,25 @@ describe('Rules.validate', () => {
       'predh',
     );
     expect(issues.map((issue) => issue.message)).toEqual([
+      'Not legal: leader',
       'Not legal: Sol Ring',
       '1 sideboard card, the format has no sideboard',
       'Outside the commander color identity: bolt',
     ]);
   });
 
-  it('runs paupercommander, the uncommon commander only needs to be legal in Vintage', () => {
+  it('runs paupercommander, the uncommon commander only needs to be legal in Commander', () => {
     const pdhLegal = { legalities: { paupercommander: 'legal' } } as const;
     const commander = [
       card('leader', {
-        legalities: { paupercommander: 'not_legal', vintage: 'legal' },
+        legalities: { paupercommander: 'not_legal', commander: 'legal' },
         printedRarities: ['uncommon'],
         colorIdentity: ['W'],
       }),
     ];
     const mainboard = [
       card('Rhystic Study', { legalities: { paupercommander: 'banned' }, colorIdentity: ['U'] }),
-      card('uncommon', { legalities: { paupercommander: 'not_legal', vintage: 'legal' } }),
+      card('uncommon', { legalities: { paupercommander: 'not_legal', commander: 'legal' } }),
       card('plains', { ...pdhLegal, typeLine: 'Basic Land — Plains', amount: 97 }),
     ];
     const issues = new Rules(deck(mainboard, [], commander)).validate('paupercommander');
@@ -158,7 +157,7 @@ describe('Rules.validate', () => {
   it('flags a paupercommander commander banned in the format', () => {
     const commander = [
       card('leader', {
-        legalities: { paupercommander: 'banned', vintage: 'legal' },
+        legalities: { paupercommander: 'banned', commander: 'legal' },
         printedRarities: ['uncommon'],
       }),
     ];
