@@ -29,6 +29,7 @@ Magic: The Gathering deck validation rules, used by the [TCG Lightning](https://
 | Old School | `oldschool` | legality, at least 60 mainboard cards, at most 15 sideboard cards, at most 4 copies (1 of a restricted card), companion |
 | Commander | `commander` | legality, exactly 100 cards incl. commanders, no sideboard, 1 copy, commander, color identity, companion |
 | Pre-DH    | `predh`     | Commander's rules, cards printed up to New Phyrexia (Scryfall's `predh` legality) |
+| Pauper Commander | `paupercommander` | legality (commanders: banned only), exactly 100 cards incl. commanders, no sideboard, 1 copy, uncommon commander, color identity, companion (needs `printedRarities`) |
 | Oathbreaker | `oathbreaker` | legality, exactly 60 cards incl. oathbreakers and signature spells, no sideboard (a companion counts as a sideboard card), 1 copy, oathbreaker, signature spell, color identity |
 
 
@@ -39,13 +40,14 @@ Format ids are the [Scryfall legality keys](https://scryfall.com/docs/api/cards)
 
 | Rule id          | Severity | Checks                                                                 |
 |------------------|----------|------------------------------------------------------------------------|
-| `legality`       | error    | every card is `legal` or `restricted` in the format, a missing entry counts as not legal |
+| `legality`       | error    | every card is `legal` or `restricted` in the format, a missing entry counts as not legal; Pauper Commander's commanders only fail when `banned` (Scryfall marks uncommon creatures `not_legal`) |
 | `mainboard-size` | warning  | below the minimum (an unfinished deck)                                 |
 | `mainboard-size` | error    | above the maximum, for formats that have one                           |
 | `sideboard-size` | error    | above the maximum, every sideboard card (companion included outside Commander) when the format has no sideboard |
 | `copy-limit`     | error    | copies per card (`oracleId`), commander, mainboard, sideboard and companion summed |
 | `commander`      | warning  | no commander                                                           |
 | `commander`      | error    | not a legendary creature (also outside the battlefield, Grist), Vehicle or Spacecraft with power / toughness (front face), a Background next to its chooser or "can be your commander", more than two, two that don't pair |
+| `commander`      | error    | Pauper Commander: not a nonland creature, Vehicle or Spacecraft with power / toughness (legendary not needed), not printed at uncommon (also its Background), two that don't pair (no Doctor's companion) |
 | `commander`      | warning  | Oathbreaker: no oathbreaker, fewer signature spells than oathbreakers |
 | `commander`      | error    | Oathbreaker: a card in the commander section that is neither a planeswalker (front face) nor an instant / sorcery, more than two oathbreakers, two without Partner / Partner with, more signature spells than oathbreakers, a signature spell outside every oathbreaker's own color identity, two spells that need the same oathbreaker |
 | `color-identity` | error    | a card outside the combined color identity of the commanders (Oathbreaker: of the oathbreakers, signature spells left to the `commander` rule), skipped without a commander |
@@ -106,6 +108,7 @@ if (TCGLightningDeckValidator.supports('pauper')) {
 - `oracleText` of a multi-face card is the `oracle_text` of its `card_faces` joined by a newline (Scryfall leaves the top level one empty).
 - `companion` counts toward the sideboard size, except in Commander where it stays outside the game. Copies and legality check it in every format, color identity in Commander and Oathbreaker.
 - `manaCost` is the Scryfall `mana_cost`, `null` without one.
+- `printedRarities` is optional, only Pauper Commander needs it on the commander section cards and throws without it: the `rarity` of every printing whose Scryfall `games` holds `paper` or `mtgo` (Arena printings don't count), `[]` for a digital only card.
 - Multi-face cards: split cards (`layout: split`) pass `typeLine` and `manaCost` as Scryfall gives them (`Instant // Sorcery`, `{1}{R} // {1}{U}`), both halves count (CR 709.4). Every other layout (adventure, transform, modal DFC, flip, reversible) passes only its front face's (`card_faces[0]`).
 - Reversible cards (`layout: reversible_card`, `Okaun, Eye of Chaos // Okaun, Eye of Chaos`) have an empty top level on Scryfall: pass `oracleId` (`oracle_id`), `name`, `manaValue` (`cmc`), `power` from `card_faces[0]` too, otherwise "Partner with Okaun, Eye of Chaos" doesn't find its pair.
 - Leave maybeboard, tokens and meld results out. A meld result (Brisela, Voice of Nightmares) is the combined back face of two cards (CR 713.1) and can't be in a deck: the card's own `all_parts` entry, matched by `name` (`id` points to one printing only), has component `meld_result`. Its front halves (Bruna, Gisela) list the result too, they stay.

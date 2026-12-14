@@ -130,6 +130,28 @@ describe('Rules.validate', () => {
     ]);
   });
 
+  it('runs paupercommander, the uncommon commander only needs to be unbanned', () => {
+    const pdhLegal = { legalities: { paupercommander: 'legal' } } as const;
+    const commander = [
+      card('leader', {
+        legalities: { paupercommander: 'not_legal' },
+        printedRarities: ['uncommon'],
+        colorIdentity: ['W'],
+      }),
+    ];
+    const mainboard = [
+      card('Rhystic Study', { legalities: { paupercommander: 'banned' }, colorIdentity: ['U'] }),
+      card('uncommon', { legalities: { paupercommander: 'not_legal' } }),
+      card('plains', { ...pdhLegal, typeLine: 'Basic Land — Plains', amount: 97 }),
+    ];
+    const issues = new Rules(deck(mainboard, [], commander)).validate('paupercommander');
+    expect(issues.map((issue) => issue.message)).toEqual([
+      'Banned: Rhystic Study',
+      'Not legal: uncommon',
+      'Outside the commander color identity: Rhystic Study',
+    ]);
+  });
+
   it('runs oathbreaker, the identity from the oathbreaker only, the signature spell checked once', () => {
     const oathbreakerLegal = { legalities: { oathbreaker: 'legal' } } as const;
     const commander = [

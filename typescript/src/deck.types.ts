@@ -12,6 +12,8 @@ export interface DeckCard {
   power: string | null;
   colorIdentity: string[];
   legalities: Partial<Record<string, DeckCardLegality>>;
+  // rarities of the paper and MTGO printings, only Pauper Commander needs them, for its commanders
+  printedRarities?: string[];
 }
 
 export interface Deck {

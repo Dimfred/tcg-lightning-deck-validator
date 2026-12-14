@@ -19,6 +19,7 @@ describe('TCGLightningDeckValidator.supports', () => {
     'oldschool',
     'commander',
     'predh',
+    'paupercommander',
     'oathbreaker',
   ])('knows %p', (format) => {
     expect(TCGLightningDeckValidator.supports(format)).toBe(true);

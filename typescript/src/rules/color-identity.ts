@@ -34,7 +34,7 @@ export function validate(
         new DeckValidationIssue(
           'color-identity',
           'error',
-          `Outside the ${limits.commander} color identity: ${group.name}`,
+          `Outside the ${limits.commander === 'oathbreaker' ? 'oathbreaker' : 'commander'} color identity: ${group.name}`,
           group.deckCardIds,
         ),
     );

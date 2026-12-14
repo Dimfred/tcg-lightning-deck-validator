@@ -2,7 +2,7 @@ export interface FormatLimits {
   mainboard: { min: number; max?: number };
   sideboard?: { max: number };
   copies: number;
-  commander?: 'commander' | 'oathbreaker';
+  commander?: 'commander' | 'paupercommander' | 'oathbreaker';
   bannedAsCompanion?: readonly string[];
 }
 
@@ -33,6 +33,12 @@ export const FORMATS = {
     sideboard: { max: 0 },
     copies: 1,
     commander: 'commander',
+  },
+  paupercommander: {
+    mainboard: { min: 100, max: 100 },
+    sideboard: { max: 0 },
+    copies: 1,
+    commander: 'paupercommander',
   },
   oathbreaker: {
     mainboard: { min: 60, max: 60 },

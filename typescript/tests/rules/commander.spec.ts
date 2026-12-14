@@ -279,3 +279,98 @@ describe('rules/commander', () => {
     ]);
   });
 });
+
+describe('rules/commander pauper commander', () => {
+  const pauperLimits: FormatLimits = { ...limits, commander: 'paupercommander' };
+  const uncommon = (name: string, overrides: Partial<DeckCard> = {}) =>
+    card(name, { printedRarities: ['common', 'uncommon'], ...overrides });
+  const validatePauper = (commanders: DeckCard[]) => validate(commanders, pauperLimits);
+
+  it('throws when a commander has no printedRarities', () => {
+    expect(() => validatePauper([uncommon('a'), card('b')])).toThrow(
+      'Pauper Commander needs printedRarities on b',
+    );
+  });
+
+  it('warns without a commander', () => {
+    expect(validatePauper([])).toEqual([expect.objectContaining({ message: 'No commander' })]);
+  });
+
+  it.each([
+    ['a nonlegendary creature', uncommon('leader')],
+    ['a Vehicle', uncommon('leader', { typeLine: 'Artifact — Vehicle' })],
+    [
+      'a Spacecraft with power',
+      uncommon('leader', { typeLine: 'Artifact — Spacecraft', power: '3' }),
+    ],
+  ])('accepts an uncommon %s', (_, commander) => {
+    expect(validatePauper([commander])).toEqual([]);
+  });
+
+  it.each([
+    ['common', ['common']],
+    ['digital only', []],
+  ])('rejects a creature printed %s', (_, printedRarities) => {
+    expect(validatePauper([card('leader', { printedRarities })])).toEqual([
+      expect.objectContaining({
+        ruleId: 'commander',
+        severity: 'error',
+        message: 'Not printed at uncommon: leader',
+        deckCardIds: ['leader'],
+      }),
+    ]);
+  });
+
+  it.each([
+    [
+      'a land creature (Dryad Arbor)',
+      uncommon('leader', { typeLine: 'Land Creature — Forest Dryad' }),
+    ],
+    [
+      'a "can be your commander" planeswalker',
+      uncommon('leader', {
+        typeLine: 'Legendary Planeswalker — Test',
+        oracleText: 'leader can be your commander.',
+      }),
+    ],
+    ['a Spacecraft without power', uncommon('leader', { typeLine: 'Artifact — Spacecraft' })],
+  ])('rejects %s', (_, commander) => {
+    expect(validatePauper([commander])).toEqual([
+      expect.objectContaining({ message: 'Not a valid commander: leader' }),
+    ]);
+  });
+
+  it('pairs partners', () => {
+    const partners = [
+      uncommon('a', { oracleText: 'Partner' }),
+      uncommon('b', { oracleText: 'Partner' }),
+    ];
+    expect(validatePauper(partners)).toEqual([]);
+  });
+
+  describe('background', () => {
+    const chooser = uncommon('leader', { oracleText: 'Choose a Background' });
+    const background = (printedRarities: string[]) =>
+      card('Folk Hero', { typeLine: 'Legendary Enchantment — Background', printedRarities });
+
+    it('pairs an uncommon Background', () => {
+      expect(validatePauper([chooser, background(['uncommon'])])).toEqual([]);
+    });
+
+    it('rejects a common Background', () => {
+      expect(validatePauper([chooser, background(['common'])])).toEqual([
+        expect.objectContaining({ message: 'Not printed at uncommon: Folk Hero' }),
+      ]);
+    });
+  });
+
+  it("rejects a Doctor's companion pair, PDH doesn't know it", () => {
+    const companion = uncommon('Rose Tyler', { oracleText: "Doctor's companion" });
+    const doctor = uncommon('The Doctor', { typeLine: 'Legendary Creature — Time Lord Doctor' });
+    expect(validatePauper([companion, doctor])).toEqual([
+      expect.objectContaining({
+        message: "Rose Tyler and The Doctor can't be commanders together",
+      }),
+    ]);
+  });
+});
