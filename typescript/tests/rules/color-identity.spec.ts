@@ -110,8 +110,10 @@ describe('rules/color-identity', () => {
     it.each([
       ['Grizzlegom, Hurloon Hero', 'Creature — Minotaur', 0],
       ['Maular, the Next Evolution', 'Creature — Dinosaur', 6],
+      ['Maular, the Next Evolution', 'Sorcery', 7],
       ['Seluma, Light of Aysen', 'Creature — Human', 0],
       ['The Everforger', 'Artifact', 0],
+      ['The Everforger', 'Creature — Zombie', 0],
       ['The Unluckiest Planeswalker', 'Enchantment', 0],
       ['Tolabow, Loch Rascal', 'Land — Swamp', 0],
       ['Valko Indorian', 'Creature — Horror', 0],
@@ -140,8 +142,9 @@ describe('rules/color-identity', () => {
         expect(flagged([spell('bolt', ['R']), spell('charm', ['R', 'G'])])).toEqual(['charm']);
       });
 
-      it('flags an off-color creature', () => {
-        expect(flagged([spell('goblin', ['R'], 'Creature — Goblin')])).toEqual(['goblin']);
+      it('flags an off-color creature next to a spell of the same color', () => {
+        const groups = [spell('bolt', ['R']), spell('goblin', ['R'], 'Creature — Goblin')];
+        expect(flagged(groups)).toEqual(['goblin']);
       });
     });
 
