@@ -21,7 +21,7 @@ export class Rules {
     return [
       ...ruleLegality.validate(this.groups, format),
       ...ruleSize.validate(this.deck, limits),
-      ...ruleCopies.validate(this.groups, limits),
+      ...ruleCopies.validate(this.groups, limits, format),
       ...ruleCommander.validate(this.deck, limits),
       ...ruleColorIdentity.validate(this.groups, this.deck.commander, limits),
       ...ruleCompanion.validate(this.deck, limits),

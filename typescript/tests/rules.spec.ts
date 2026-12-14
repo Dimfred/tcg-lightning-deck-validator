@@ -93,7 +93,7 @@ describe('Rules.validate', () => {
     ]);
   });
 
-  it.each(['standard', 'pioneer', 'modern', 'legacy'] as const)(
+  it.each(['standard', 'pioneer', 'modern', 'legacy', 'vintage'] as const)(
     'runs %s with its own legality key and limits, no mainboard maximum',
     (format) => {
       const formatLegal = { legalities: { [format]: 'legal' as const } };
@@ -111,6 +111,22 @@ describe('Rules.validate', () => {
       ]);
     },
   );
+
+  it('counts a vintage restricted card across mainboard and sideboard', () => {
+    const vintageLegal = { legalities: { vintage: 'legal' } } as const;
+    const restricted = { legalities: { vintage: 'restricted' } } as const;
+    const mainboard = [
+      card('Sol Ring', { ...restricted, id: 'ring-a' }),
+      card('mountain', { ...vintageLegal, typeLine: 'Basic Land — Mountain', amount: 59 }),
+    ];
+    const sideboard = [card('Sol Ring', { ...restricted, id: 'ring-b' })];
+    expect(new Rules(deck(mainboard, sideboard)).validate('vintage')).toEqual([
+      expect.objectContaining({
+        message: '2 / 1 copies of Sol Ring',
+        deckCardIds: ['ring-a', 'ring-b'],
+      }),
+    ]);
+  });
 
   it('runs legality, size, then copies', () => {
     const banned = { legalities: { pauper: 'banned' } } as const;

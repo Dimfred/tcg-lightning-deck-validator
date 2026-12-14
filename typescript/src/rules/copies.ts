@@ -1,6 +1,6 @@
 import { cardUtils } from '../card.utils';
 import type { DeckCard, DeckCardGroup } from '../deck.types';
-import type { FormatLimits } from '../formats';
+import type { DeckFormat, FormatLimits } from '../formats';
 import { DeckValidationIssue } from '../issue';
 
 const ALLOWANCE_WORDS: ReadonlyMap<string, number> = new Map(
@@ -10,9 +10,14 @@ const ALLOWANCE_WORDS: ReadonlyMap<string, number> = new Map(
   ]),
 );
 
-export function validate(groups: DeckCardGroup[], limits: FormatLimits): DeckValidationIssue[] {
+export function validate(
+  groups: DeckCardGroup[],
+  limits: FormatLimits,
+  format: DeckFormat,
+): DeckValidationIssue[] {
   return groups.flatMap((group) => {
-    const allowance = allowanceOf(group.card, limits.copies);
+    const restricted = group.card.legalities[format] === 'restricted';
+    const allowance = restricted ? 1 : allowanceOf(group.card, limits.copies);
     if (group.amount <= allowance) return [];
 
     const message = `${group.amount} / ${allowance} copies of ${group.name}`;

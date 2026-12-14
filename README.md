@@ -20,6 +20,7 @@ Magic: The Gathering deck validation rules, used by the TCG Lightning apps.
 | Pioneer   | `pioneer`   | legality, at least 60 mainboard cards, at most 15 sideboard cards, at most 4 copies, companion       |
 | Modern    | `modern`    | legality, at least 60 mainboard cards, at most 15 sideboard cards, at most 4 copies, companion       |
 | Legacy    | `legacy`    | legality, at least 60 mainboard cards, at most 15 sideboard cards, at most 4 copies, companion       |
+| Vintage   | `vintage`   | legality, at least 60 mainboard cards, at most 15 sideboard cards, at most 4 copies (1 of a restricted card), companion |
 | Commander | `commander` | legality, exactly 100 cards incl. commanders, no sideboard, 1 copy, commander, color identity, companion |
 
 
@@ -51,6 +52,7 @@ Commander pairs (read from the oracle text): Partner, Partner—&lt;group&gt; wi
 Copy limit exceptions:
 
 - basic lands (`Basic` supertype, also snow basics) have no limit
+- a card `restricted` in the format (Vintage) allows one copy
 - the card's oracle text wins over the format limit: "A deck can have any number of cards named …" has no limit, "… up to seven cards named …" / "… only one card named …" set their own (one to nine)
 
 Copies and legality are grouped by the Scryfall `oracle_id`, so different printings of the same card count together.

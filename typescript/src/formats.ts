@@ -12,6 +12,7 @@ export const FORMATS = {
   pioneer: { mainboard: { min: 60 }, sideboard: { max: 15 }, copies: 4 },
   modern: { mainboard: { min: 60 }, sideboard: { max: 15 }, copies: 4 },
   legacy: { mainboard: { min: 60 }, sideboard: { max: 15 }, copies: 4 },
+  vintage: { mainboard: { min: 60 }, sideboard: { max: 15 }, copies: 4 },
   commander: {
     mainboard: { min: 100, max: 100 },
     sideboard: { max: 0 },
