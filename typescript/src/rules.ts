@@ -24,10 +24,14 @@ export class Rules {
   private withSideboardCompanion(deck: Deck): Deck {
     if (deck.companion.length > 0) return deck;
     const companions = deck.sideboard.filter((card) => cardUtils.isCompanion(card));
-    if (cardUtils.count(companions) !== 1) return deck;
+    if (new Set(companions.map((card) => card.oracleId)).size !== 1) return deck;
 
-    const sideboard = deck.sideboard.filter((card) => card !== companions[0]);
-    return { ...deck, sideboard, companion: companions };
+    const [companion] = companions;
+    const sideboard = deck.sideboard.flatMap((card) => {
+      if (card !== companion) return [card];
+      return card.amount > 1 ? [{ ...card, amount: card.amount - 1 }] : [];
+    });
+    return { ...deck, sideboard, companion: [{ ...companion, amount: 1 }] };
   }
 
   validate(format: DeckFormat): DeckValidationIssue[] {

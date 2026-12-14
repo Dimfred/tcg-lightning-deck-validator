@@ -20,7 +20,7 @@ export function validate(deck: Deck, limits: FormatLimits): DeckValidationIssue[
 function unknownCompanion(deck: Deck): DeckValidationIssue[] {
   if (deck.companion.length > 0) return [];
   const companions = deck.sideboard.filter((card) => cardUtils.isCompanion(card));
-  const count = cardUtils.count(companions);
+  const count = new Set(companions.map((card) => card.oracleId)).size;
   if (count <= MAX_COMPANIONS) return [];
 
   const message = `${count} Companion cards in the sideboard, the companion condition is not checked`;

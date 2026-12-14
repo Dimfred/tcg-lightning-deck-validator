@@ -355,6 +355,29 @@ describe('Rules.validate, a companion in the sideboard', () => {
     ]);
   });
 
+  it('takes one copy as the companion, the others stay in the sideboard', () => {
+    const issues = new Rules(deck(sixty, [gyruda({ amount: 2 })])).validate('pauper');
+    expect(messages(issues)).toEqual([
+      '1 card breaks the companion condition of Gyruda, Doom of Depths',
+    ]);
+  });
+
+  it('counts the other copies as sideboard cards in Commander', () => {
+    const commander = [
+      card('leader', { ...commanderLegal, typeLine: 'Legendary Creature — Human' }),
+    ];
+    const mainboard = [
+      card('plains', { ...commanderLegal, typeLine: 'Basic Land — Plains', amount: 99 }),
+    ];
+    const issues = new Rules(deck(mainboard, [gyruda({ amount: 2 })], commander)).validate(
+      'commander',
+    );
+    expect(messages(issues)).toEqual([
+      '1 sideboard card, the format has no sideboard',
+      '2 / 1 copies of Gyruda, Doom of Depths',
+    ]);
+  });
+
   it('keeps it a sideboard card when the companion section is given', () => {
     const companion = [gyruda({ id: 'other', oracleId: 'other', name: 'Other' })];
     const issues = new Rules(deck(sixty, [gyruda()], [], companion)).validate('pauper');
