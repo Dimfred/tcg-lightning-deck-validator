@@ -45,6 +45,20 @@ describe('rules/copies', () => {
     expect(ruleCopies.validate(overLimit, limits)).toHaveLength(1);
   });
 
+  it('allows nine Nazgûl in a singleton format', () => {
+    const singleton: FormatLimits = { ...limits, copies: 1 };
+    const nazgul = {
+      typeLine: 'Creature — Wraith Knight',
+      oracleText:
+        'Deathtouch\nWhen Nazgûl enters the battlefield, the Ring tempts you.\nWhenever the Ring tempts you, put a +1/+1 counter on each Wraith you control.\nA deck can have up to nine cards named Nazgûl.',
+    };
+
+    expect(ruleCopies.validate([group('Nazgûl', { ...nazgul, amount: 9 })], singleton)).toEqual([]);
+    expect(ruleCopies.validate([group('Nazgûl', { ...nazgul, amount: 10 })], singleton)).toEqual([
+      expect.objectContaining({ message: '10 / 9 copies of Nazgûl' }),
+    ]);
+  });
+
   it('limits non-basic lands', () => {
     expect(
       ruleCopies.validate([group('dune', { typeLine: 'Land', amount: 5 })], limits),
