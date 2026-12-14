@@ -52,12 +52,22 @@ describe('rules/commander', () => {
   });
 
   it.each([
-    ['a non-legendary creature', 'Creature — Test'],
-    ['a legendary non-creature', 'Legendary Artifact'],
-    ['a non-legendary Vehicle', 'Artifact — Vehicle'],
-    ['a legendary Spacecraft without power / toughness', 'Legendary Artifact — Spacecraft'],
-  ])('errors on %s', (_, typeLine) => {
-    expect(validate([card('leader', { typeLine })])).toEqual([
+    ['a non-legendary creature', { typeLine: 'Creature — Test' }],
+    ['a legendary non-creature', { typeLine: 'Legendary Artifact' }],
+    ['a non-legendary Vehicle', { typeLine: 'Artifact — Vehicle' }],
+    [
+      'a legendary Spacecraft without power / toughness',
+      { typeLine: 'Legendary Artifact — Spacecraft' },
+    ],
+    [
+      "a legendary non-creature naming the commander's color identity",
+      {
+        typeLine: 'Legendary Artifact',
+        oracleText: "{T}: Add one mana of any color in your commander's color identity.",
+      },
+    ],
+  ])('errors on %s', (_, overrides) => {
+    expect(validate([card('leader', overrides)])).toEqual([
       expect.objectContaining({
         ruleId: 'commander',
         severity: 'error',
@@ -168,6 +178,17 @@ describe('rules/commander', () => {
       expect(validate([chooser, background])).toEqual([]);
     });
 
+    it('pairs the Background added before its commander', () => {
+      expect(validate([background, chooser])).toEqual([]);
+    });
+
+    it('rejects a legendary enchantment that is no Background (Anikthea)', () => {
+      const demigod = card('Anikthea, Hand of Erebos', {
+        typeLine: 'Legendary Enchantment Creature — Demigod',
+      });
+      expect(validate([chooser, demigod])).toHaveLength(1);
+    });
+
     it('pairs a Choose a Background line without reminder text', () => {
       const bare = legend('leader', { oracleText: 'Choose a Background\nTest ability.' });
       expect(validate([bare, background])).toEqual([]);
@@ -202,6 +223,10 @@ describe('rules/commander', () => {
 
     it('pairs a companion with a Time Lord Doctor', () => {
       expect(validate([companion, timeLord('The Tenth Doctor', 'Time Lord Doctor')])).toEqual([]);
+    });
+
+    it('pairs the Doctor added before the companion', () => {
+      expect(validate([timeLord('The Tenth Doctor', 'Time Lord Doctor'), companion])).toEqual([]);
     });
 
     it("pairs a Doctor's companion line without reminder text", () => {
