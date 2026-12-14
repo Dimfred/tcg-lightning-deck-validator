@@ -19,7 +19,6 @@ const NONLAND_CARD_TYPES = [
   'Sorcery',
 ];
 const KAHEERA_TYPES = ['Cat', 'Elemental', 'Nightmare', 'Dinosaur', 'Beast'];
-const EVERY_CREATURE_TYPE = /^Changeling\b|is every creature type/m;
 // one mana symbol: {R}, {2}, {X}, {R/G}, {2/W}, {G/P}
 const MANA_SYMBOL = /\{[^}]+\}/g;
 
@@ -30,8 +29,7 @@ const each =
 
 const isKaheeraCreature: CardMatch = (card) =>
   !cardUtils.types(card).includes('Creature') ||
-  EVERY_CREATURE_TYPE.test(card.oracleText ?? '') ||
-  cardUtils.subtypes(card).some((subtype) => KAHEERA_TYPES.includes(subtype));
+  KAHEERA_TYPES.some((type) => cardUtils.hasCreatureType(card, type));
 
 // CR 709.4b: a split card's mana cost shows the symbols of both halves, Fire // Ice has {1} twice
 const hasUniqueManaSymbols: CardMatch = (card) => {

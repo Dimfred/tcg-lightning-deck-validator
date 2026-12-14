@@ -70,6 +70,19 @@ describe('rules/color-identity', () => {
     });
 
     it.each([
+      ['Seluma, Light of Aysen', 'Changeling (This card is every creature type.)'],
+      ['Valko Indorian', 'Mistform Ultimus is every creature type.'],
+    ])('%s allows a black card that is every creature type', (commander, oracleText) => {
+      const changeling = group('changeling', {
+        typeLine: 'Creature — Shapeshifter',
+        oracleText,
+        colorIdentity: ['B'],
+      });
+      const leader = card(commander, { colorIdentity: ['W'] });
+      expect(ruleColorIdentity.validate([changeling], [leader], limits)).toEqual([]);
+    });
+
+    it.each([
       ['Grizzlegom, Hurloon Hero', 'Creature — Minotaur', 0],
       ['Maular, the Next Evolution', 'Creature — Dinosaur', 6],
       ['Seluma, Light of Aysen', 'Creature — Human', 0],

@@ -18,6 +18,10 @@ const hasSubtype =
   (subtype: string): CardMatch =>
   (card) =>
     cardUtils.subtypes(card).includes(subtype);
+const hasCreatureType =
+  (type: string): CardMatch =>
+  (card) =>
+    cardUtils.hasCreatureType(card, type);
 const anyOf =
   (...matches: CardMatch[]): CardMatch =>
   (card) =>
@@ -32,7 +36,7 @@ export const RULEBREAKERS: Readonly<Record<string, Rulebreaker>> = {
       (card) => hasType('Creature')(card) && card.manaValue >= 7,
     ),
   },
-  'Seluma, Light of Aysen': { anyColorIdentity: anyOf(isBasicLand, hasSubtype('Angel')) },
+  'Seluma, Light of Aysen': { anyColorIdentity: anyOf(isBasicLand, hasCreatureType('Angel')) },
   'The Everforger': {
     anyColorIdentity: anyOf(
       isBasicLand,
@@ -45,6 +49,6 @@ export const RULEBREAKERS: Readonly<Record<string, Rulebreaker>> = {
     anyColorIdentity: isBasicLand,
     oneExtraColor: anyOf(hasType('Instant'), hasType('Sorcery')),
   },
-  'Valko Indorian': { anyColorIdentity: anyOf(isBasicLand, hasSubtype('Phyrexian')) },
+  'Valko Indorian': { anyColorIdentity: anyOf(isBasicLand, hasCreatureType('Phyrexian')) },
   'Whtz, the Bibliophile': { noMaxDeckSize: true },
 };

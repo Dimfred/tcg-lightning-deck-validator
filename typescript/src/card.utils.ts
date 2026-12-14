@@ -1,8 +1,14 @@
 import type { DeckCard } from './deck.types';
 
 const PERMANENT_TYPES = ['Artifact', 'Battle', 'Creature', 'Enchantment', 'Land', 'Planeswalker'];
+// CR 702.73a: changeling works in every zone, Mistform Ultimus says it in plain text
+const EVERY_CREATURE_TYPE = /^Changeling\b|is every creature type/m;
 
 class CardUtils {
+  hasCreatureType(card: DeckCard, type: string): boolean {
+    return this.subtypes(card).includes(type) || EVERY_CREATURE_TYPE.test(card.oracleText ?? '');
+  }
+
   isLand(card: DeckCard): boolean {
     return this.types(card).includes('Land');
   }
