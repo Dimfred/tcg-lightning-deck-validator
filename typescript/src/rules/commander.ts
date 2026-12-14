@@ -1,3 +1,4 @@
+import { cardUtils } from '../card.utils';
 import type { Deck, DeckCard } from '../deck.types';
 import type { FormatLimits } from '../formats';
 import { DeckValidationIssue } from '../issue';
@@ -31,7 +32,7 @@ const DOCTORS_COMPANION_LINE = /^Doctor's companion(?: \(|$)/m;
 // 702.124m: the Doctor has to be a legendary Time Lord Doctor without other creature types
 const doctorsCompanion: Pairing = (first, second) =>
   DOCTORS_COMPANION_LINE.test(first.oracleText ?? '') &&
-  /^Legendary Creature — Time Lord Doctor$/.test(frontFace(second));
+  /^Legendary Creature — Time Lord Doctor$/.test(cardUtils.frontFace(second));
 
 const PAIRINGS: readonly Pairing[] = [partner, partnerWith, background, doctorsCompanion];
 
@@ -68,7 +69,8 @@ function pairing(commanders: DeckCard[]): DeckValidationIssue[] {
 function canLead(card: DeckCard): boolean {
   if (card.oracleText?.includes('can be your commander')) return true;
 
-  const { types, subtypes } = frontFaceTypes(card);
+  const types = cardUtils.types(card);
+  const subtypes = cardUtils.subtypes(card);
   if (!types.includes('Legendary')) return false;
   if (types.includes('Creature') || subtypes.includes('Vehicle')) return true;
   return subtypes.includes('Spacecraft') && card.power !== null;
@@ -79,16 +81,7 @@ function isChosenBackground(card: DeckCard, commanders: DeckCard[]): boolean {
 }
 
 function isBackground(card: DeckCard): boolean {
-  return frontFaceTypes(card).subtypes.includes('Background');
-}
-
-function frontFaceTypes(card: DeckCard): { types: string[]; subtypes: string[] } {
-  const [types, subtypes = ''] = frontFace(card).split(' — ');
-  return { types: types.split(' '), subtypes: subtypes.split(' ') };
-}
-
-function frontFace(card: DeckCard): string {
-  return card.typeLine.split(' // ')[0];
+  return cardUtils.subtypes(card).includes('Background');
 }
 
 function partnerGroup(card: DeckCard): string | null {
