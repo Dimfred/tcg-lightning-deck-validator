@@ -14,7 +14,14 @@ const partner: Pairing = (first, second) => {
   return group !== null && group === partnerGroup(second);
 };
 
-const PAIRINGS: readonly Pairing[] = [partner];
+// "Partner with Toothy, Imaginary Friend (When this creature enters, ...)"
+const PARTNER_WITH_LINE = /^Partner with ([^(\n]+?)(?: \(|$)/m;
+
+const partnerWith: Pairing = (first, second) =>
+  first.oracleText?.match(PARTNER_WITH_LINE)?.[1] === second.name &&
+  second.oracleText?.match(PARTNER_WITH_LINE)?.[1] === first.name;
+
+const PAIRINGS: readonly Pairing[] = [partner, partnerWith];
 
 export function validate(deck: Deck, limits: FormatLimits): DeckValidationIssue[] {
   if (!limits.commander) return [];

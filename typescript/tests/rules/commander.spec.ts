@@ -106,6 +106,31 @@ describe('rules/commander', () => {
     });
   });
 
+  describe('partner with', () => {
+    const PIR = 'Pir, Imaginative Rascal';
+    const TOOTHY = 'Toothy, Imaginary Friend';
+    const partnerWith = (name: string, other: string) =>
+      legend(name, {
+        oracleText: `Partner with ${other} (When this creature enters, target player may put ${other} into their hand from their library, then shuffle.)\nTest ability.`,
+      });
+
+    it('pairs two that name each other', () => {
+      expect(validate([partnerWith(PIR, TOOTHY), partnerWith(TOOTHY, PIR)])).toEqual([]);
+    });
+
+    it('rejects a partner with that names someone else', () => {
+      const other = partnerWith('Test Friend', 'Someone Else');
+      expect(validate([partnerWith(PIR, TOOTHY), other])).toHaveLength(1);
+    });
+
+    it('rejects a partner with paired with a plain partner', () => {
+      const plain = legend(TOOTHY, {
+        oracleText: 'Partner (You can have two commanders if both have partner.)',
+      });
+      expect(validate([partnerWith(PIR, TOOTHY), plain])).toHaveLength(1);
+    });
+  });
+
   it('counts the amount of a commander row', () => {
     expect(validate([legend('a', { amount: 2 })])).toEqual([
       expect.objectContaining({ message: "a and a can't be commanders together" }),
