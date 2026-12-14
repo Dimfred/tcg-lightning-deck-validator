@@ -32,7 +32,7 @@ Format ids are the [Scryfall legality keys](https://scryfall.com/docs/api/cards)
 | `sideboard-size` | error    | above the maximum                                                      |
 | `copy-limit`     | error    | copies per card (`oracleId`), commander, mainboard, sideboard and companion summed |
 | `commander`      | warning  | no commander                                                           |
-| `commander`      | error    | not a legendary creature, Vehicle or Spacecraft with power / toughness (front face) or "can be your commander", more than two, two that don't pair |
+| `commander`      | error    | not a legendary creature (also outside the battlefield, Grist), Vehicle or Spacecraft with power / toughness (front face), a Background next to its chooser or "can be your commander", more than two, two that don't pair |
 | `color-identity` | error    | a card outside the combined color identity of the commanders, skipped without a commander |
 | `companion`      | error    | more than one companion, a card without Companion in the companion section, a companion banned as companion (Lutri in Commander), a starting deck (commander + mainboard) that breaks the companion condition |
 
