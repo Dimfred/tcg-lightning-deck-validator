@@ -36,6 +36,7 @@ describe('companions', () => {
     [
       'Kaheera, the Orphanguard',
       {
+        name: 'Mistform Ultimus',
         typeLine: 'Legendary Creature — Illusion',
         oracleText:
           "Mistform Ultimus is every creature type (even if this card isn't on the battlefield).",

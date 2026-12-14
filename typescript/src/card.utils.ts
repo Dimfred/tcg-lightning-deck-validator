@@ -1,12 +1,21 @@
 import type { DeckCard } from './deck.types';
 
 const PERMANENT_TYPES = ['Artifact', 'Battle', 'Creature', 'Enchantment', 'Land', 'Planeswalker'];
-// CR 702.73a: changeling works in every zone, Mistform Ultimus says it in plain text
-const EVERY_CREATURE_TYPE = /^Changeling\b|is every creature type/m;
+// CR 702.73a: changeling works in every zone
+const CHANGELING = /^Changeling\b/m;
+const REGEX_SPECIAL = /[.*+?^${}()|[\]\\]/g;
 
 class CardUtils {
   hasCreatureType(card: DeckCard, type: string): boolean {
-    return this.subtypes(card).includes(type) || EVERY_CREATURE_TYPE.test(card.oracleText ?? '');
+    return this.subtypes(card).includes(type) || this.isEveryCreatureType(card);
+  }
+
+  // Mistform Ultimus says it in plain text, Auras / Equipment / tokens with the same words give it to others
+  private isEveryCreatureType(card: DeckCard): boolean {
+    const name = card.name.replace(REGEX_SPECIAL, '\\$&');
+    const selfReference = new RegExp(`^${name} is every creature type`, 'm');
+    const oracleText = card.oracleText ?? '';
+    return CHANGELING.test(oracleText) || selfReference.test(oracleText);
   }
 
   isLand(card: DeckCard): boolean {

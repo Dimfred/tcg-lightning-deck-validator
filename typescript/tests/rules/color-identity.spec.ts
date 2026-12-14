@@ -70,16 +70,41 @@ describe('rules/color-identity', () => {
     });
 
     it.each([
-      ['Seluma, Light of Aysen', 'Changeling (This card is every creature type.)'],
-      ['Valko Indorian', 'Mistform Ultimus is every creature type.'],
-    ])('%s allows a black card that is every creature type', (commander, oracleText) => {
-      const changeling = group('changeling', {
+      [
+        'Seluma, Light of Aysen',
+        'Avian Changeling',
+        'Changeling (This card is every creature type.)\nFlying',
+      ],
+      [
+        'Seluma, Light of Aysen',
+        'Changeling Outcast',
+        "Changeling\nChangeling Outcast can't block and can't be blocked.",
+      ],
+      [
+        'Valko Indorian',
+        'Mistform Ultimus',
+        "Mistform Ultimus is every creature type (even if this card isn't on the battlefield).",
+      ],
+    ])('%s allows the black %s that is every creature type', (commander, name, oracleText) => {
+      const changeling = group(name, {
         typeLine: 'Creature — Shapeshifter',
         oracleText,
         colorIdentity: ['B'],
       });
       const leader = card(commander, { colorIdentity: ['W'] });
       expect(ruleColorIdentity.validate([changeling], [leader], limits)).toEqual([]);
+    });
+
+    it('flags an Aura that gives every creature type to the creature it enchants (Arachnoform)', () => {
+      const aura = group('Arachnoform', {
+        typeLine: 'Enchantment — Aura',
+        oracleText:
+          'Enchant creature\nEnchanted creature gets +2/+2, has reach, and is every creature type.',
+        colorIdentity: ['G'],
+      });
+      const seluma = card('Seluma, Light of Aysen', { colorIdentity: ['W'] });
+      const flagged = ruleColorIdentity.validate([aura], [seluma], limits);
+      expect(flagged.flatMap((issue) => issue.deckCardIds)).toEqual(['Arachnoform']);
     });
 
     it.each([
