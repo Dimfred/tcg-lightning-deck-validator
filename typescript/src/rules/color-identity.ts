@@ -32,7 +32,7 @@ export function validate(
         new DeckValidationIssue(
           'color-identity',
           'error',
-          `Outside the commander color identity: ${group.name}`,
+          `Outside the ${limits.commander} color identity: ${group.name}`,
           group.deckCardIds,
         ),
     );

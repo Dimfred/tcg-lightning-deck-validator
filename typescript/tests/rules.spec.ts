@@ -114,7 +114,7 @@ describe('Rules.validate', () => {
       '61 / 60 cards, allows at most 60',
       '2 / 1 copies of Sol Ring',
       'Signature spell outside the oathbreaker color identity: counterspell',
-      'Outside the commander color identity: brainstorm',
+      'Outside the oathbreaker color identity: brainstorm',
     ]);
   });
 
