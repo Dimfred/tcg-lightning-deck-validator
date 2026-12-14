@@ -148,10 +148,17 @@ describe('Rules.validate', () => {
       card('plains', { ...pdhLegal, typeLine: 'Basic Land — Plains', amount: 97 }),
     ];
     const sideboard = [card('extra', pdhLegal)];
-    const issues = new Rules(deck(mainboard, sideboard, commander)).validate('paupercommander');
+    const zirda = card('Zirda', {
+      legalities: { paupercommander: 'not_legal', commander: 'legal' },
+      oracleText: 'Companion — Each permanent card in your starting deck has an activated ability.',
+    });
+    const issues = new Rules(deck(mainboard, sideboard, commander, [zirda])).validate(
+      'paupercommander',
+    );
     expect(issues.map((issue) => issue.message)).toEqual([
       'Banned: Rhystic Study',
       'Not legal: uncommon',
+      'Not legal: Zirda',
       '102 / 100 cards, allows at most 100',
       '1 sideboard card, the format has no sideboard',
       '2 / 1 copies of bolt',
