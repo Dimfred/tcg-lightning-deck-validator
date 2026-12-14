@@ -55,6 +55,12 @@ describe('rules/legality', () => {
       ]);
     });
 
+    it('treats a missing Commander legality as not legal', () => {
+      expect(validate({ paupercommander: 'not_legal' })).toEqual([
+        expect.objectContaining({ message: 'Not legal: leader' }),
+      ]);
+    });
+
     it('still flags other not legal cards', () => {
       const legalities = { paupercommander: 'not_legal', commander: 'legal' } as const;
       expect(validate(legalities, 'bolt')).toHaveLength(1);
