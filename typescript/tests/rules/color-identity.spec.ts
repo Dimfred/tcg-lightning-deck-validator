@@ -172,6 +172,17 @@ describe('rules/color-identity', () => {
         expect(flagged(groups)).toEqual(['bolt']);
       });
 
+      it('chooses among cards that need only one extra color', () => {
+        const groups = [
+          group('shinobi', { colorIdentity: ['U', 'B'] }),
+          group('thief', { colorIdentity: ['U', 'B'] }),
+          group('drown', { colorIdentity: ['U', 'B'] }),
+          group('bolt', { colorIdentity: ['R'] }),
+          group('abrade', { colorIdentity: ['R'] }),
+        ];
+        expect(flagged(groups)).toEqual(['shinobi', 'thief', 'drown']);
+      });
+
       it('adds the chosen color to the identity of the partner', () => {
         const partner = card('partner', { colorIdentity: ['U'] });
         const groups = [group('kicker', { colorIdentity: ['U', 'G'] })];
