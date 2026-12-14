@@ -7,22 +7,24 @@ import { DeckValidationIssue } from '../issue';
 // CR 103.2b
 const MAX_COMPANIONS = 1;
 
-export function validate(deck: Deck, limits: FormatLimits): DeckValidationIssue[] {
+// unknownCompanions: the sideboard's Companion cards when Rules couldn't tell which one is the companion
+export function validate(
+  deck: Deck,
+  limits: FormatLimits,
+  unknownCompanions: DeckCard[] = [],
+): DeckValidationIssue[] {
   return [
     ...invalidCompanions(deck.companion, limits),
     ...tooMany(deck.companion),
     ...deck.companion.flatMap((card) => brokenCondition(card, deck, limits)),
-    ...unknownCompanion(deck),
+    ...unknownCompanion(unknownCompanions),
   ];
 }
 
-// Rules only takes a single Companion card of the sideboard as the companion
-function unknownCompanion(deck: Deck): DeckValidationIssue[] {
-  if (deck.companion.length > 0) return [];
-  const companions = deck.sideboard.filter((card) => cardUtils.isCompanion(card));
-  const count = new Set(companions.map((card) => card.oracleId)).size;
-  if (count <= MAX_COMPANIONS) return [];
+function unknownCompanion(companions: DeckCard[]): DeckValidationIssue[] {
+  if (companions.length === 0) return [];
 
+  const count = new Set(companions.map((card) => card.oracleId)).size;
   const message = `${count} Companion cards in the sideboard, the companion condition is not checked`;
   const ids = companions.map((card) => card.id);
   return [new DeckValidationIssue('companion', 'warning', message, ids)];

@@ -1,5 +1,5 @@
 import { cardUtils } from './card.utils';
-import type { Deck, DeckCardGroup } from './deck.types';
+import type { Deck, DeckCard, DeckCardGroup } from './deck.types';
 import { type DeckFormat, FORMATS, type FormatLimits } from './formats';
 import type { DeckValidationIssue } from './issue';
 import * as ruleColorIdentity from './rules/color-identity';
@@ -13,20 +13,20 @@ import * as ruleSize from './rules/size';
 export class Rules {
   private readonly deck: Deck;
   private readonly groups: DeckCardGroup[];
-
-  constructor(deck: Deck) {
-    this.deck = this.withSideboardCompanion(deck);
-    this.groups = this.groupByOracleId();
-  }
+  private readonly unknownCompanions: DeckCard[];
 
   // CR 702.139a: the companion is revealed from the sideboard (outside the game in Commander),
   // with several Companion cards there it's unknown which one is the companion, none is checked
-  private withSideboardCompanion(deck: Deck): Deck {
-    if (deck.companion.length > 0) return deck;
-    const companions = deck.sideboard.filter((card) => cardUtils.isCompanion(card));
-    if (new Set(companions.map((card) => card.oracleId)).size !== 1) return deck;
+  constructor(deck: Deck) {
+    const candidates =
+      deck.companion.length > 0 ? [] : deck.sideboard.filter((card) => cardUtils.isCompanion(card));
+    const distinct = new Set(candidates.map((card) => card.oracleId)).size;
+    this.deck = distinct === 1 ? this.withSideboardCompanion(deck, candidates[0]) : deck;
+    this.unknownCompanions = distinct > 1 ? candidates : [];
+    this.groups = this.groupByOracleId();
+  }
 
-    const [companion] = companions;
+  private withSideboardCompanion(deck: Deck, companion: DeckCard): Deck {
     const sideboard = deck.sideboard.flatMap((card) => {
       if (card !== companion) return [card];
       return card.amount > 1 ? [{ ...card, amount: card.amount - 1 }] : [];
@@ -50,7 +50,7 @@ export class Rules {
       ...ruleCommander.validate(this.deck, limits),
       ...ruleOathbreaker.validate(this.deck, limits),
       ...this.colorIdentity(limits),
-      ...ruleCompanion.validate(this.deck, limits),
+      ...ruleCompanion.validate(this.deck, limits, this.unknownCompanions),
     ];
   }
 
