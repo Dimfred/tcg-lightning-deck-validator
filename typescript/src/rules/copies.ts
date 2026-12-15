@@ -16,7 +16,7 @@ export function validate(
   format: DeckFormat,
 ): DeckValidationIssue[] {
   return groups.flatMap((group) => {
-    const restricted = group.card.legalities[format] === 'restricted';
+    const restricted = group.cards.some((card) => card.legalities[format] === 'restricted');
     const allowance = restricted ? 1 : allowanceOf(group.card, limits.copies);
     if (group.amount <= allowance) return [];
 

@@ -29,5 +29,11 @@ export const deck = (
 
 export const group = (name: string, overrides: Partial<DeckCard> = {}): DeckCardGroup => {
   const groupCard = card(name, overrides);
-  return { name, card: groupCard, amount: groupCard.amount, deckCardIds: [groupCard.id] };
+  return {
+    name,
+    card: groupCard,
+    cards: [groupCard],
+    amount: groupCard.amount,
+    deckCardIds: [groupCard.id],
+  };
 };

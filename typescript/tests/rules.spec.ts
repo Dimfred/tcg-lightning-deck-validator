@@ -76,6 +76,33 @@ describe('Rules.validate', () => {
     ]);
   });
 
+  // Old School legality differs per printing (Lightning Bolt: legal in LEB, not in M10)
+  it.each([
+    ['legal printing first', ['bolt-leb', 'bolt-m10']],
+    ['illegal printing first', ['bolt-m10', 'bolt-leb']],
+  ])('marks only the illegal printing of a card, %s', (_, order) => {
+    const printings = {
+      'bolt-leb': card('bolt', { id: 'bolt-leb', legalities: { oldschool: 'legal' } }),
+      'bolt-m10': card('bolt', { id: 'bolt-m10', legalities: { oldschool: 'not_legal' } }),
+    };
+    const mainboard = order.map((id) => printings[id as keyof typeof printings]);
+    const issues = new Rules(deck(mainboard)).validate('oldschool');
+    expect(issues.filter((issue) => issue.ruleId === 'legality')).toEqual([
+      expect.objectContaining({ message: 'Not legal: bolt', deckCardIds: ['bolt-m10'] }),
+    ]);
+  });
+
+  it('limits a restricted card to one copy when its first printing is not legal', () => {
+    const mainboard = [
+      card('lotus', { id: 'lotus-reprint', legalities: { oldschool: 'not_legal' } }),
+      card('lotus', { id: 'lotus-lea', legalities: { oldschool: 'restricted' } }),
+    ];
+    const issues = new Rules(deck(mainboard)).validate('oldschool');
+    expect(issues.filter((issue) => issue.ruleId === 'copy-limit')).toEqual([
+      expect.objectContaining({ message: '2 / 1 copies of lotus' }),
+    ]);
+  });
+
   it('runs every commander rule with the commander format limits', () => {
     const commanderLegal = { legalities: { commander: 'legal' } } as const;
     const legend = {

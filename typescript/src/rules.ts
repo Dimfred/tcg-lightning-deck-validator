@@ -80,12 +80,14 @@ export class Rules {
         groups.set(card.oracleId, {
           name: card.name,
           card,
+          cards: [card],
           amount: card.amount,
           deckCardIds: [card.id],
         });
         continue;
       }
 
+      group.cards.push(card);
       group.amount += card.amount;
       group.deckCardIds.push(card.id);
     }

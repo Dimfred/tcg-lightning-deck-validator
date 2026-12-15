@@ -26,6 +26,8 @@ export interface Deck {
 export interface DeckCardGroup {
   name: string;
   card: DeckCard;
+  // legalities differ per printing (Old School), the rules check each printing
+  cards: DeckCard[];
   amount: number;
   deckCardIds: string[];
 }
